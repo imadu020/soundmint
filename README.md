@@ -4,7 +4,7 @@ A free, client-side browser **music studio + voice studio**. Static site for
 Cloudflare Pages — no server, no uploads, no sign-up. Everything (synthesis,
 recording, effects, export) runs on the user's device with the Web Audio API.
 
-**Live:** https://soundmint.pages.dev · **Hard colour:** #C51162
+**Live:** https://soundmint-b7t.pages.dev · **Hard colour:** #C51162
 **IndexNow key:** `d41bd0f3df90b03251475fab86fe40ce` (key file in repo root)
 
 ## What's inside

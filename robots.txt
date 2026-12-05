@@ -1,4 +1,4 @@
 User-agent: *
 Allow: /
 
-Sitemap: https://soundmint.pages.dev/sitemap.xml
+Sitemap: https://soundmint-b7t.pages.dev/sitemap.xml
