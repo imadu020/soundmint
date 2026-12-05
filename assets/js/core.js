@@ -231,8 +231,9 @@ export function olaStretch(samples, factor, winSize = 1024) {
   const out = new Float32Array(outLen);
   const norm = new Float32Array(outLen);
   let outPos = 0;
-  for (let inPos = 0; inPos + winSize <= samples.length; inPos += hopA) {
-    for (let i = 0; i < winSize; i++) {
+  for (let inPos = 0; inPos < samples.length; inPos += hopA) {
+    const avail = Math.min(winSize, samples.length - inPos);
+    for (let i = 0; i < avail; i++) {
       out[outPos + i] += samples[inPos + i] * win[i];
       norm[outPos + i] += win[i];
     }
@@ -242,13 +243,55 @@ export function olaStretch(samples, factor, winSize = 1024) {
   return out.subarray(0, Math.ceil(samples.length * factor));
 }
 
+/* WSOLA time stretch (waveform-similarity overlap-add). Unlike plain OLA,
+   each frame is phase-aligned with the tail already written by searching
+   for the most similar segment near the nominal position — so the pitch
+   survives at real-world sample rates. factor > 1 = longer, < 1 = shorter. */
+export function wsolaStretch(samples, factor, winSize = 1024) {
+  if (factor === 1 || samples.length < winSize) return Float32Array.from(samples);
+  const hopS = Math.floor(winSize / 4);
+  const hopA = hopS / factor; // output length = input * (hopS / hopA) = input * factor
+  const win = new Float32Array(winSize);
+  for (let i = 0; i < winSize; i++) win[i] = 0.5 - 0.5 * Math.cos(2 * Math.PI * i / (winSize - 1));
+  const outLen = Math.ceil(samples.length * factor) + winSize;
+  const out = new Float32Array(outLen);
+  const norm = new Float32Array(outLen);
+  const maxDelta = Math.floor(winSize / 4);
+  const overlap = winSize - hopS;
+  let outPos = 0, inNominal = 0, first = true;
+  while (inNominal < samples.length) {
+    let bestPos = Math.round(inNominal);
+    if (!first) {
+      let best = -Infinity;
+      const start = Math.max(0, Math.round(inNominal) - maxDelta);
+      const end = Math.min(samples.length - 1, Math.round(inNominal) + maxDelta);
+      for (let cand = start; cand <= end; cand++) {
+        let corr = 0;
+        const maxI = Math.min(overlap, samples.length - cand, outLen - outPos);
+        for (let i = 0; i < maxI; i += 2) corr += samples[cand + i] * out[outPos + i];
+        if (corr > best) { best = corr; bestPos = cand; }
+      }
+    }
+    first = false;
+    const avail = Math.min(winSize, samples.length - bestPos, outLen - outPos);
+    for (let i = 0; i < avail; i++) {
+      out[outPos + i] += samples[bestPos + i] * win[i];
+      norm[outPos + i] += win[i];
+    }
+    outPos += hopS;
+    inNominal += hopA;
+  }
+  for (let i = 0; i < outLen; i++) if (norm[i] > 1e-4) out[i] /= Math.max(norm[i], 0.5);
+  return out.subarray(0, Math.ceil(samples.length * factor));
+}
+
 /* Pitch shift preserving duration: resample (changes pitch+speed), then
-   OLA-stretch back to the original length. semitones may be fractional. */
+   WSOLA-stretch back to the original length. semitones may be fractional. */
 export function pitchShift(samples, semitones) {
   if (!semitones) return Float32Array.from(samples);
   const rate = Math.pow(2, semitones / 12);
   const shifted = resample(samples, rate);
-  return olaStretch(shifted, rate);
+  return wsolaStretch(shifted, rate);
 }
 
 /* Ring modulation (robot voice). freq in Hz, mix 0..1. */
