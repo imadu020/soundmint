@@ -1,0 +1,46 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>How SoundMint Works — Beats, Melodies, Loops and Export Explained</title>
+<meta name="description" content="How SoundMint's browser music studio works: the lookahead scheduler that keeps your beat on time, synthesized drums and instruments, song chaining, backing loops, recording, and on-device WAV export.">
+<link rel="canonical" href="https://soundmint.pages.dev/how-it-works/">
+<meta property="og:type" content="article">
+<meta property="og:site_name" content="SoundMint">
+<meta property="og:title" content="How SoundMint Works">
+<meta property="og:description" content="The honest mechanics of a music studio that runs entirely in your browser.">
+<meta property="og:url" content="https://soundmint.pages.dev/how-it-works/">
+<link rel="icon" href="../assets/img/favicon.svg" type="image/svg+xml">
+<link rel="stylesheet" href="../assets/css/style.css">
+</head>
+<body>
+<header class="topbar">
+  <a class="brand" href="../"><svg width="30" height="30" viewBox="0 0 32 32" aria-hidden="true"><rect width="32" height="32" rx="7" fill="#C51162"/><ellipse cx="12" cy="22.5" rx="4.4" ry="3.3" fill="#fff" transform="rotate(-18 12 22.5)"/><rect x="15.6" y="6" width="2.4" height="16" fill="#fff"/><path d="M15.6 6c3.2.4 5.4 2 6.4 4.6-2-1.6-4-2.3-6.4-2.4z" fill="#fff"/></svg><span>Sound<strong>Mint</strong></span></a>
+  <nav><a href="../">Studio</a><a href="../text-to-audio/">Text-to-Audio</a><a href="../voice-studio/">Voice Studio</a><a href="../privacy/">Privacy</a></nav>
+</header>
+<div class="page">
+  <h1>How SoundMint works</h1>
+  <p>SoundMint is a music studio that runs entirely in your web browser. There is no server making your music: every sound is synthesized or processed on your own device, and your project is saved in your browser's own storage. This page explains the moving parts, plainly.</p>
+
+  <h2>The beat stays on time</h2>
+  <p>Browser timers drift, so SoundMint never schedules notes with ordinary timers. A <b>lookahead scheduler</b> wakes up every 25 milliseconds and schedules every drum hit and note up to 0.12 seconds ahead, directly on the audio clock. The result is sample-accurate timing: your kick lands exactly where the grid says, even if the tab stutters. Swing delays every off-beat 16th note by a fraction of a step, the classic drum-machine feel.</p>
+
+  <h2>The drums and instruments are synthesized</h2>
+  <p>There are no drum samples in SoundMint. The kick is a sine wave pitching down, the snare is shaped noise plus a body tone, the hats are high-passed noise, and the clap is three noise bursts — all generated live with the Web Audio API. The melody instruments (synth lead, bass, pluck, pad) are oscillators with filters and envelopes. That is why the studio loads fast and works offline.</p>
+
+  <h2>Patterns become songs</h2>
+  <p>A pattern holds up to 4 bars of drums and melody. The song chain plays patterns one after another, so you can build an intro, a verse and a chorus and hear the whole track. Backing loops, recorded takes and voice lines are all placed by bar number on that same song timeline.</p>
+
+  <h2>Recording and effects</h2>
+  <p>When you record, your browser's microphone API captures the take and it is stored in your browser's database (IndexedDB) on this device. Each take runs through a small effects chain — volume, pan, EQ, echo and reverb sends — both when you listen and when you export.</p>
+
+  <h2>Export renders on your device</h2>
+  <p>Exporting replays the whole song into an offline audio renderer and writes a WAV file. Drums, melody, loops and recorded takes are in the file. Text-to-Audio voice lines are not — see the <a href="../text-to-audio/">Text-to-Audio page</a> for the honest reason. Long songs on slow phones take longer to render; that is the trade-off of free and private.</p>
+
+  <h2>Your project autosaves</h2>
+  <p>Every change is saved to your browser automatically. Come back on the same device and browser and your song is as you left it. Clearing your browser data clears the project — there is no account and no cloud copy, by design.</p>
+</div>
+<footer>SoundMint — part of the WebMint fleet. <a href="../">Back to the studio</a></footer>
+</body>
+</html>

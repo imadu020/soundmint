@@ -1,0 +1,212 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>SoundMint — Free Online Music Studio & Voice Studio (No Sign-Up)</title>
+<meta name="description" content="SoundMint is a free music studio that runs entirely in your browser: a beat maker with a step sequencer, a piano-roll melody studio, built-in loops, microphone recording, text-to-audio in your device's voices, and a voice studio. Export WAV. No sign-up, nothing is uploaded.">
+<link rel="canonical" href="https://soundmint.pages.dev/">
+<meta property="og:type" content="website">
+<meta property="og:site_name" content="SoundMint">
+<meta property="og:title" content="SoundMint — Free Online Music Studio & Voice Studio">
+<meta property="og:description" content="Make beats, melodies and voice lines in your browser. Drum machine, piano roll, loops, recording, text-to-audio and voice effects. Free, no sign-up, files never leave your device.">
+<meta property="og:url" content="https://soundmint.pages.dev/">
+<meta name="twitter:card" content="summary">
+<link rel="icon" href="assets/img/favicon.svg" type="image/svg+xml">
+<link rel="stylesheet" href="assets/css/style.css">
+<script type="application/ld+json">
+{"@context":"https://schema.org","@type":"WebApplication","name":"SoundMint","url":"https://soundmint.pages.dev/","applicationCategory":"MultimediaApplication","operatingSystem":"Any (web browser)","offers":{"@type":"Offer","price":"0","priceCurrency":"USD"},"description":"Free client-side browser music studio: step-sequencer drum machine, piano-roll instruments, licensed backing loops, microphone recording, text-to-audio with device voices, a voice transformation studio, and WAV export. All processing happens locally on the user's device; nothing is uploaded."}
+</script>
+</head>
+<body>
+<header class="topbar">
+  <a class="brand" href="./">
+    <svg width="30" height="30" viewBox="0 0 32 32" aria-hidden="true"><rect width="32" height="32" rx="7" fill="#C51162"/><ellipse cx="12" cy="22.5" rx="4.4" ry="3.3" fill="#fff" transform="rotate(-18 12 22.5)"/><rect x="15.6" y="6" width="2.4" height="16" fill="#fff"/><path d="M15.6 6c3.2.4 5.4 2 6.4 4.6-2-1.6-4-2.3-6.4-2.4z" fill="#fff"/></svg>
+    <span>Sound<strong>Mint</strong></span>
+  </a>
+  <nav>
+    <a href="how-it-works/">How it works</a>
+    <a href="text-to-audio/">Text-to-Audio</a>
+    <a href="voice-studio/">Voice Studio</a>
+    <a href="privacy/">Privacy</a>
+    <button id="btnNew" class="btn ghost" type="button">New project</button>
+  </nav>
+</header>
+
+<section class="hero">
+  <h1>A music studio in your browser — <span class="accent">beats, melodies, voice</span></h1>
+  <p class="sub">Build a drum beat, write a melody on the piano roll, layer licensed loops, record your voice over it, add spoken lines in many languages, and export a WAV. Everything runs on your device.</p>
+  <div class="badges">
+    <span>✓ Free</span><span>✓ No sign-up</span><span>✓ Nothing is uploaded</span><span>✓ Works offline after load</span>
+  </div>
+</section>
+
+<main>
+  <!-- TRANSPORT -->
+  <div class="transport" id="transport">
+    <div class="group">
+      <button id="btnPlay" class="btn primary" type="button">▶ Play</button>
+      <button id="btnStop" class="btn" type="button">■ Stop</button>
+      <span class="pos" id="posReadout">Bar 1 · 0:00</span>
+    </div>
+    <div class="group">
+      <label>Tempo <input type="range" id="bpmRange" min="50" max="200" step="1"><input type="number" id="bpmNum" min="30" max="300"></label>
+      <button id="btnTap" class="btn small" type="button">Tap</button>
+    </div>
+    <div class="group">
+      <label>Swing <input type="range" id="swingRange" min="0" max="60" step="1"><span id="swingVal">0%</span></label>
+    </div>
+    <div class="group">
+      <div class="mode-toggle" role="group" aria-label="Play mode">
+        <button id="modePattern" type="button">Pattern</button>
+        <button id="modeSong" type="button" class="on">Song</button>
+      </div>
+      <label>From bar <input type="number" id="fromBar" min="1" value="1"></label>
+    </div>
+    <span class="save-state" id="saveState">Saved on this device</span>
+  </div>
+
+  <!-- PATTERNS: DRUMS + MELODY -->
+  <section class="card accent-card">
+    <h2>Beat &amp; melody studio</h2>
+    <div class="pat-tabs" id="patTabs"></div>
+    <div class="row">
+      <label class="grow">Pattern name <input type="text" id="patName"></label>
+      <label>Length
+        <select id="patLen"><option value="16">1 bar (16 steps)</option><option value="32">2 bars (32 steps)</option><option value="64">4 bars (64 steps)</option></select>
+      </label>
+      <button id="btnPatDup" class="btn" type="button">Duplicate</button>
+      <button id="btnPatDel" class="btn" type="button">Delete</button>
+      <button id="btnClearDrums" class="btn" type="button">Clear drums</button>
+      <button id="btnClearNotes" class="btn" type="button">Clear melody</button>
+    </div>
+    <h3>Drums — click cells to place hits (click a row name to hear it)</h3>
+    <div class="grid-wrap"><div class="dgrid" id="drumGrid"></div></div>
+    <h3>Piano roll — click to add a note, click a note to remove it</h3>
+    <div class="row">
+      <label>Instrument
+        <select id="instSelect"><option value="lead">Synth lead</option><option value="bass">Bass</option><option value="pluck">Pluck</option><option value="pad">Pad</option></select>
+      </label>
+      <label>Key (root)
+        <select id="rootSelect"></select>
+      </label>
+      <label>Scale
+        <select id="scaleSelect"></select>
+      </label>
+      <label>Note length
+        <select id="noteLenSelect"><option value="1">1 step</option><option value="2">2 steps</option><option value="4" selected>4 steps</option><option value="8">8 steps</option><option value="16">16 steps</option></select>
+      </label>
+      <label><input type="checkbox" id="snapCheck" checked> Snap notes to the scale</label>
+    </div>
+    <div class="row">
+      <span class="hint">Chord helper — add a full chord at step</span>
+      <label><input type="number" id="chordStep" min="1" value="1" style="width:58px"></label>
+      <span id="chordBtns"></span>
+    </div>
+    <div class="grid-wrap"><div class="proll" id="pianoRoll"></div></div>
+  </section>
+
+  <!-- SONG -->
+  <section class="card">
+    <h2>Song — chain patterns into a full track</h2>
+    <div id="songChain"></div>
+    <div class="row"><span class="hint">Add:</span><span id="songAddBtns"></span></div>
+    <p class="hint" id="songDurReadout"></p>
+  </section>
+
+  <div class="cols">
+    <!-- LOOPS -->
+    <section class="card">
+      <h2>Backing loops <span class="tag">free to use</span></h2>
+      <p class="hint">Licensed 90-second loops by Kevin MacLeod (CC BY 4.0) — credit is in the <a href="LICENCES.md">licences file</a>. Layer one under your beat, trim it, and set where it plays.</p>
+      <div id="loopLib"></div>
+      <h3>Loops in this song</h3>
+      <div id="loopLayers"><p class="hint">None yet — add one above.</p></div>
+    </section>
+
+    <!-- RECORD -->
+    <section class="card">
+      <h2>Record your voice <span class="tag">mic</span></h2>
+      <p class="hint">Sing or rap over the beat. Your recording stays on this device — it is never uploaded.</p>
+      <div class="row">
+        <button id="btnRecord" class="btn primary" type="button">● Record a take</button>
+        <label><input type="checkbox" id="recBacking" checked> Play the song while I record</label>
+      </div>
+      <p class="status" id="recStatus"></p>
+      <h3>Your takes</h3>
+      <div id="takesList"><p class="hint">No takes yet.</p></div>
+    </section>
+  </div>
+
+  <div class="cols">
+    <!-- TEXT TO AUDIO -->
+    <section class="card accent-card">
+      <h2>Text-to-Audio <span class="tag">many languages</span></h2>
+      <label>Your text
+        <textarea id="ttsText" rows="3" placeholder="Type a line here — a hook, an intro, a shout-out…"></textarea>
+      </label>
+      <div class="voice-grid">
+        <label>Voice (from your device)
+          <select id="ttsVoice" class="voicepick"></select>
+        </label>
+        <label>Starts at bar
+          <input type="number" id="ttsBar" min="1" value="1">
+        </label>
+        <label>Speed <input type="range" id="ttsRate" min="0.5" max="2" step="0.1" value="1"></label>
+        <label>Pitch <input type="range" id="ttsPitch" min="0" max="2" step="0.1" value="1"></label>
+      </div>
+      <div class="row">
+        <button id="btnTtsPreview" class="btn" type="button">▶ Hear it</button>
+        <button id="btnTtsAdd" class="btn primary" type="button">Add line to the song</button>
+      </div>
+      <h3>Voice lines in this song</h3>
+      <div id="ttsLines"><p class="hint">No lines yet.</p></div>
+      <p class="honest"><b>Honest note:</b> these voices live in your own device and browser — that is why Text-to-Audio is free and unlimited here. The languages you see are the ones your device offers (many phones and computers include English, Urdu, Hindi, Arabic, Spanish, French and more). Voice lines are spoken live while the song plays. A web browser <b>cannot record its own speech into a file</b>, so voice lines are <b>not</b> inside the exported WAV — the export contains your drums, melody, loops and recorded takes. To keep a voice line forever, play it and record it as a take.</p>
+    </section>
+
+    <!-- VOICE STUDIO -->
+    <section class="card accent-card">
+      <h2>Voice Studio <span class="tag">your voice, transformed</span></h2>
+      <div class="row">
+        <button id="btnVsRecord" class="btn primary" type="button">● Record your voice</button>
+        <label class="grow">…or use a take
+          <select id="vsTakeSelect"><option value="">— pick a take —</option></select>
+        </label>
+      </div>
+      <p class="status" id="vsStatus"></p>
+      <div class="row">
+        <label class="grow">Effect
+          <select id="vsPreset"></select>
+        </label>
+        <button id="btnVsTransform" class="btn primary" type="button">Transform</button>
+      </div>
+      <div class="row">
+        <button id="btnVsPlayOrig" class="btn small" type="button">▶ Original</button>
+        <button id="btnVsPlay" class="btn small" type="button">▶ Transformed</button>
+        <button id="btnVsDownload" class="btn small" type="button">Download WAV</button>
+        <button id="btnVsSaveTake" class="btn small" type="button">Save as a take</button>
+        <button id="btnVsSetProfile" class="btn small" type="button">Save as “My Voice”</button>
+      </div>
+      <p class="hint" id="vsProfileState"></p>
+      <p class="honest"><b>Honest note:</b> this is <b>not</b> AI voice cloning, and we won't call it that. True cloning needs big AI models running on servers. What you get here — free, on your own device — is your real voice recording plus a real effects chain (pitch, formant-style shift, robot modulation, echo, reverb). Your saved “My Voice” profile never leaves this device.</p>
+    </section>
+  </div>
+
+  <!-- EXPORT -->
+  <section class="card">
+    <h2>Export your song</h2>
+    <p class="hint">Renders your drums, melody, loops and recorded takes into one WAV file, on this device. Long songs on slow phones can take a while — that's the honest trade-off of free, private, on-device rendering. Voice lines (Text-to-Audio) are not included, for the browser reason explained above.</p>
+    <button id="btnExportWav" class="btn primary big" type="button">Export WAV</button>
+    <p class="status" id="exportStatus"></p>
+  </section>
+</main>
+
+<footer>
+  SoundMint — part of the WebMint fleet. All sound is made or processed on your device; nothing is uploaded.
+  Built-in loops by Kevin MacLeod (CC BY 4.0) — see <a href="LICENCES.md">licences</a>. ·
+  <a href="how-it-works/">How it works</a> · <a href="text-to-audio/">Text-to-Audio</a> · <a href="voice-studio/">Voice Studio</a> · <a href="privacy/">Privacy</a>
+</footer>
+
+<script type="module" src="assets/js/app.js"></script>
+</body>
+</html>
