@@ -123,3 +123,8 @@ textarea{resize:vertical}
 .sister-body{display:flex;flex-direction:column;text-align:left}
 .sister-body span{color:var(--muted);font-size:.85rem}
 .sister-go{margin-left:auto;font-weight:700;white-space:nowrap;color:var(--pink-dark)}
+
+.ad-slot{margin:22px auto;text-align:center}
+.ad-label{display:none;font-size:11px;letter-spacing:.1em;text-transform:uppercase;color:#666;text-align:center;margin-bottom:6px}
+.ad-slot.filled .ad-label{display:block}
+@media (max-width:760px){.ad-slot.leader-slot{display:none}}
