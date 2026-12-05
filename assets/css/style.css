@@ -112,3 +112,14 @@ textarea{resize:vertical}
 .fleet-group a{color:var(--ink);text-decoration:none}
 .fleet-group a strong{color:var(--pink-dark)}
 .fleet-group a:hover{text-decoration:underline}
+
+/* sisters */
+.sisters{max-width:1460px;margin:26px auto 0;padding:0 14px}
+.sisters h2{font-size:22px;margin:0 0 4px}
+.sister-grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(240px,1fr));gap:12px;margin:12px 0 8px}
+.sister-card{display:flex;gap:11px;align-items:center;border:2px solid var(--line);border-radius:10px;padding:12px 14px;text-decoration:none;color:var(--ink);background:#fff}
+.sister-card:hover{border-color:var(--sc)}
+.sister-mark{display:inline-flex;width:36px;height:36px;border-radius:8px;background:var(--sc);color:#fff;font-weight:800;align-items:center;justify-content:center;flex:none}
+.sister-body{display:flex;flex-direction:column;text-align:left}
+.sister-body span{color:var(--muted);font-size:.85rem}
+.sister-go{margin-left:auto;font-weight:700;white-space:nowrap;color:var(--pink-dark)}
