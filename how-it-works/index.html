@@ -20,6 +20,9 @@ gtag('config', 'G-TPGWKC2JJ9');
 <meta property="og:url" content="https://soundmint-b7t.pages.dev/how-it-works/">
 <meta property="og:image" content="https://soundmint-b7t.pages.dev/assets/og.png">
 <link rel="icon" href="../assets/img/favicon.svg" type="image/svg+xml">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&display=swap" rel="stylesheet">
 <link rel="stylesheet" href="../assets/css/style.css">
 <script type="application/ld+json">
 {"@context": "https://schema.org", "@graph": [{"@type": "WebPage", "name": "How SoundMint Works \u2014 Beats, Melodies, Loops and Export Explained", "description": "How SoundMint's browser music studio works: the lookahead scheduler that keeps your beat on time, synthesized drums and instruments, song chaining, backing loops, recording, and on-device WAV export.", "url": "https://soundmint-b7t.pages.dev/how-it-works/", "isPartOf": {"@type": "WebSite", "name": "SoundMint", "url": "https://soundmint-b7t.pages.dev/"}}, {"@type": "BreadcrumbList", "itemListElement": [{"@type": "ListItem", "position": 1, "name": "SoundMint", "item": "https://soundmint-b7t.pages.dev/"}, {"@type": "ListItem", "position": 2, "name": "How SoundMint Works", "item": "https://soundmint-b7t.pages.dev/how-it-works/"}]}]}
@@ -31,9 +34,14 @@ gtag('config', 'G-TPGWKC2JJ9');
   <nav><a href="../">Studio</a><a href="../text-to-audio/">Text-to-Audio</a><a href="../voice-studio/">Voice Studio</a><a href="../privacy/">Privacy</a></nav>
 </header>
 <div class="ad-slot leader-slot" data-slot="page-top"></div>
+<header class="page-hero">
+  <div class="page-hero-inner">
+    <p class="eyebrow">How it works</p>
+    <h1>How SoundMint works.</h1>
+    <p class="lede">SoundMint is a music studio that runs entirely in your web browser. There is no server making your music: every sound is synthesized or processed on your own device, and your project is saved in your browser's own storage. This page explains the moving parts, plainly.</p>
+  </div>
+</header>
 <div class="page">
-  <h1>How SoundMint works</h1>
-  <p>SoundMint is a music studio that runs entirely in your web browser. There is no server making your music: every sound is synthesized or processed on your own device, and your project is saved in your browser's own storage. This page explains the moving parts, plainly.</p>
 
   <h2>The beat stays on time</h2>
   <p>Browser timers drift, so SoundMint never schedules notes with ordinary timers. A <b>lookahead scheduler</b> wakes up every 25 milliseconds and schedules every drum hit and note up to 0.12 seconds ahead, directly on the audio clock. The result is sample-accurate timing: your kick lands exactly where the grid says, even if the tab stutters. Swing delays every off-beat 16th note by a fraction of a step, the classic drum-machine feel.</p>
