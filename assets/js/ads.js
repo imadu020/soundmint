@@ -1,9 +1,17 @@
 /* SoundMint — ad loader. Adsterra wired 5 Dec 2026 (site 6255141).
-   page-top = 728x90 banner · page-bottom = 300x250 banner + Native banner
-   (below content). Empty slots remove themselves — nothing shows. */
+   page-top = 728x90 banner · in-content = 300x250 banner (studio/results
+   area, below the Export card) · page-bottom = 300x250 banner + Native banner
+   (below content). Empty slots remove themselves — nothing shows.
+   No popunder, no social bar.
+   Download pattern (7 Dec 2026): the site's real Smartlink — the same URL
+   labelled "Sponsored" in every footer — opens once per session in a new
+   tab when the genuine Export WAV button is clicked. The WAV download
+   itself is never blocked or delayed. */
 window.ADS_CONFIG = {
+  smartlink: "https://araplhn.org/4/a900d2e56fe69ee354db199b00657ed5",
   slots: {
     "page-top": "<script>atOptions={'key':'fa82d2c1f2fb371206c29a282ff524b3','format':'iframe','height':90,'width':728,'params':{}};</script><script data-cfasync=\"false\" src=\"https://bauval.org/22/fa82d2c1f2fb371206c29a282ff524b3/invoke.js\"></script>",
+    "in-content": "<script>atOptions={'key':'fa82d2c1f2fb371206c29a282ff524b3','format':'iframe','height':250,'width':300,'params':{}};</script><script data-cfasync=\"false\" src=\"https://bauval.org/22/fa82d2c1f2fb371206c29a282ff524b3/invoke.js\"></script>",
     "page-bottom": "<script>atOptions={'key':'fa82d2c1f2fb371206c29a282ff524b3','format':'iframe','height':250,'width':300,'params':{}};</script><script data-cfasync=\"false\" src=\"https://bauval.org/22/fa82d2c1f2fb371206c29a282ff524b3/invoke.js\"></script><script async fetchpriority=\"high\" data-cfasync=\"false\" src=\"https://bauval.org/21/fa82d2c1f2fb371206c29a282ff524b3/invoke.js\"></script><div id=\"container-fa82d2c1f2fb371206c29a282ff524b3\"></div>"
   }
 };
@@ -31,6 +39,21 @@ window.ADS_CONFIG = {
     slot.classList.add("filled");
     return true;
   }
+  /* Download pattern: on a genuine Export WAV click, open the Smartlink
+     once per session in a new tab. This listener only adds that open — it
+     never prevents, blocks or delays the export/download itself. */
+  function wireDownload() {
+    var url = cfg.smartlink;
+    var btn = document.getElementById("btnExportWav");
+    if (!url || !btn) return;
+    btn.addEventListener("click", function () {
+      try {
+        if (sessionStorage.getItem("soundmint-smartlink-opened")) return;
+        sessionStorage.setItem("soundmint-smartlink-opened", "1");
+      } catch (e) { /* storage unavailable: still open once per page load */ if (wireDownload.opened) return; wireDownload.opened = true; }
+      window.open(url, "_blank", "noopener");
+    });
+  }
   function run() {
     document.querySelectorAll(".ad-slot[data-slot]").forEach(function (slot) {
       if (!fill(slot)) {
@@ -38,6 +61,7 @@ window.ADS_CONFIG = {
         setTimeout(function () { slot.remove(); }, 4500);
       }
     });
+    wireDownload();
   }
   if (document.readyState === "loading") {
     document.addEventListener("DOMContentLoaded", run);
