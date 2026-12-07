@@ -1,7 +1,10 @@
 /* SoundMint storage — project JSON in localStorage, audio blobs in IndexedDB.
    Everything stays on the user's own device. Nothing is uploaded. */
 
+import { sanitizeLibrary } from './core.js';
+
 const LS_KEY = 'soundmint.project.v1';
+const LS_LIBRARY = 'soundmint.library.v1';
 const LS_VOICE = 'soundmint.voiceProfile.v1';
 
 export function saveProject(project) {
@@ -13,6 +16,18 @@ export function loadProject() {
   catch (e) { return null; }
 }
 export function clearProject() { try { localStorage.removeItem(LS_KEY); } catch (e) {} }
+
+/* ---- Saved-projects library: named projects, this device only ---- */
+export function loadLibrary() {
+  try {
+    const s = localStorage.getItem(LS_LIBRARY);
+    return sanitizeLibrary(s ? JSON.parse(s) : []);
+  } catch (e) { return []; }
+}
+export function saveLibrary(list) {
+  try { localStorage.setItem(LS_LIBRARY, JSON.stringify(sanitizeLibrary(list))); return true; }
+  catch (e) { return false; }
+}
 
 export function saveVoiceProfile(profile) {
   try { localStorage.setItem(LS_VOICE, JSON.stringify(profile)); return true; } catch (e) { return false; }

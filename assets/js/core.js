@@ -180,6 +180,65 @@ export function makeProject() {
   };
 }
 
+/* ---------------- Saved-projects library ----------------
+   A visitor can keep several named projects on their own device.
+   An entry is { id, name, savedAt, project } where project is a deep,
+   normalized copy — later edits to the live project never leak into it. */
+
+export function libraryEntryName(name) {
+  const n = String(name == null ? '' : name).trim().slice(0, 60);
+  return n || 'Untitled project';
+}
+
+export function makeLibraryEntry(name, project, now = Date.now()) {
+  const copy = projectFromJson(JSON.parse(JSON.stringify(project)));
+  return { id: uid('proj'), name: libraryEntryName(name), savedAt: now, project: copy };
+}
+
+/* Short factual summary shown next to a saved project in the list. */
+export function librarySummary(project) {
+  const p = projectFromJson(JSON.parse(JSON.stringify(project)));
+  const flat = flattenSong(p);
+  return {
+    patterns: p.patterns.length,
+    bars: flat.totalBars,
+    bpm: p.bpm,
+    takes: p.takes.length,
+    lines: p.ttsLines.length,
+  };
+}
+
+/* Insert or replace (same id) an entry; newest first. Returns a new list. */
+export function upsertLibrary(list, entry) {
+  const rest = (Array.isArray(list) ? list : []).filter(e => e && e.id !== entry.id);
+  return [entry, ...rest];
+}
+
+export function removeFromLibrary(list, id) {
+  return (Array.isArray(list) ? list : []).filter(e => e && e.id !== id);
+}
+
+export function findInLibrary(list, id) {
+  return (Array.isArray(list) ? list : []).find(e => e && e.id === id) || null;
+}
+
+/* Validate whatever came out of storage: keep only well-formed entries,
+   normalize their projects, drop anything else. */
+export function sanitizeLibrary(list) {
+  if (!Array.isArray(list)) return [];
+  const out = [];
+  for (const e of list) {
+    if (!e || typeof e.id !== 'string' || !e.project) continue;
+    out.push({
+      id: e.id,
+      name: libraryEntryName(e.name),
+      savedAt: isFinite(+e.savedAt) ? +e.savedAt : 0,
+      project: projectFromJson(JSON.parse(JSON.stringify(e.project))),
+    });
+  }
+  return out;
+}
+
 export function projectToJson(project) { return JSON.stringify(project); }
 
 export function projectFromJson(json) {

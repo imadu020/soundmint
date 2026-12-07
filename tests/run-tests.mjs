@@ -102,6 +102,68 @@ test('project: JSON round-trip; garbage input falls back to a valid project', ()
   assert.equal(clamped.bpm, 300);
 });
 
+/* --- Saved-projects library: snapshot, list, load, delete --- */
+test('library: an entry snapshots the project — later edits do not leak in', () => {
+  const proj = C.makeProject();
+  proj.bpm = 128;
+  const entry = C.makeLibraryEntry('  My Beat  ', proj, 1700000000000);
+  assert.equal(entry.name, 'My Beat', 'name is trimmed');
+  assert.equal(entry.savedAt, 1700000000000);
+  assert.ok(entry.id);
+  proj.bpm = 90; proj.patterns[0].drums.kick[1] = true;
+  assert.equal(entry.project.bpm, 128, 'snapshot keeps the saved bpm');
+  assert.equal(entry.project.patterns[0].drums.kick[1], false, 'snapshot keeps the saved pattern');
+  assert.equal(C.makeLibraryEntry('   ', proj).name, 'Untitled project', 'blank name falls back');
+  assert.equal(C.makeLibraryEntry('x'.repeat(100), proj).name.length, 60, 'name is capped at 60 chars');
+});
+test('library: upsert adds newest first and replaces the same id; remove deletes only its target', () => {
+  const a = C.makeLibraryEntry('A', C.makeProject(), 1);
+  const b = C.makeLibraryEntry('B', C.makeProject(), 2);
+  let list = C.upsertLibrary([], a);
+  list = C.upsertLibrary(list, b);
+  assert.deepEqual(list.map(e => e.name), ['B', 'A'], 'newest first');
+  const a2 = { ...a, name: 'A renamed' };
+  list = C.upsertLibrary(list, a2);
+  assert.equal(list.length, 2, 'same id replaces, not duplicates');
+  assert.equal(C.findInLibrary(list, a.id).name, 'A renamed');
+  assert.equal(C.findInLibrary(list, 'nope'), null);
+  list = C.removeFromLibrary(list, a.id);
+  assert.deepEqual(list.map(e => e.name), ['B']);
+  assert.deepEqual(C.removeFromLibrary(null, 'x'), [], 'junk list tolerated');
+});
+test('library: sanitize keeps only well-formed entries and normalizes their projects', () => {
+  const good = C.makeLibraryEntry('Good', C.makeProject(), 5);
+  const raw = JSON.stringify([good, { id: 7, project: {} }, { name: 'no id', project: {} }, null, 'junk',
+    { id: 'x1', name: '', savedAt: 'soon', project: { patterns: [{ id: 'p', name: 'P', len: 16, drums: {}, notes: [] }], bpm: 9999 } }]);
+  const clean = C.sanitizeLibrary(JSON.parse(raw));
+  assert.equal(clean.length, 2);
+  assert.equal(clean[0].name, 'Good');
+  assert.equal(clean[1].name, 'Untitled project');
+  assert.equal(clean[1].savedAt, 0, 'non-numeric savedAt becomes 0');
+  assert.equal(clean[1].project.bpm, 300, 'stored project is normalized/clamped like any load');
+  assert.deepEqual(C.sanitizeLibrary('not an array'), []);
+  assert.deepEqual(C.sanitizeLibrary(undefined), []);
+});
+test('library: a saved project round-trips through load with its settings intact', () => {
+  const proj = C.makeProject();
+  proj.bpm = 140; proj.swing = 0.25; proj.root = 57; proj.scale = 'dorian';
+  const p2 = C.makePattern('Hook', 32);
+  p2.notes.push({ midi: 69, step: 8, len: 4, inst: 'pluck' });
+  proj.patterns.push(p2);
+  proj.song = [proj.patterns[0].id, p2.id, proj.patterns[0].id];
+  proj.ttsLines.push({ id: 'l1', text: 'hello', voiceURI: '', rate: 1, pitch: 1, bar: 0 });
+  const entry = C.makeLibraryEntry('Round trip', proj);
+  const loaded = C.projectFromJson(JSON.parse(JSON.stringify(entry.project)));
+  assert.equal(loaded.bpm, 140); assert.equal(loaded.swing, 0.25);
+  assert.equal(loaded.root, 57); assert.equal(loaded.scale, 'dorian');
+  assert.equal(loaded.patterns.length, 2);
+  assert.equal(loaded.patterns[1].notes[0].midi, 69);
+  assert.deepEqual(loaded.song, proj.song);
+  assert.equal(loaded.ttsLines.length, 1);
+  const sum = C.librarySummary(entry.project);
+  assert.deepEqual(sum, { patterns: 2, bars: 4, bpm: 140, takes: 0, lines: 1 });
+});
+
 /* --- DSP: resample, stretch, pitch, ring mod --- */
 function sine(freq, sr, secs, amp = 0.5) {
   const n = Math.floor(sr * secs), x = new Float32Array(n);

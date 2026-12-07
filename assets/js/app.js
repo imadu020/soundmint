@@ -23,6 +23,7 @@ const ROW_LABELS = { kick: 'Kick', snare: 'Snare', clap: 'Clap', chat: 'Hat clos
 const ROLL_TOP = 72, ROLL_BOT = 48; // C5..C3
 
 let project = C.projectFromJson(S.loadProject() || C.makeProject());
+let library = S.loadLibrary();
 let curPatId = project.patterns[0].id;
 let mode = 'song';
 const engine = new Engine();
@@ -40,6 +41,72 @@ function save() {
     S.saveProject(project);
     $('saveState').textContent = 'Saved on this device · ' + new Date().toLocaleTimeString();
   }, 350);
+}
+
+/* ---------------- Saved projects (My Projects) ----------------
+   Named snapshots of the whole project, kept in this browser only.
+   The work-in-progress above keeps auto-saving as before; the library
+   is how a visitor keeps more than one song on this device. */
+
+function persistLibrary() {
+  if (!S.saveLibrary(library)) {
+    $('libStatus').textContent = 'This browser refused the save (storage may be full or blocked), so the library was not updated.';
+    return false;
+  }
+  return true;
+}
+
+function renderLibrary() {
+  const wrap = $('libList');
+  wrap.innerHTML = '';
+  if (!library.length) { wrap.innerHTML = '<p class="hint">No saved projects yet — make something you like, name it above, and press “Save current project”.</p>'; return; }
+  for (const entry of library) {
+    const sum = C.librarySummary(entry.project);
+    const when = entry.savedAt ? new Date(entry.savedAt).toLocaleString() : '';
+    const bits = [sum.patterns + (sum.patterns === 1 ? ' pattern' : ' patterns'), sum.bars + (sum.bars === 1 ? ' bar' : ' bars'), sum.bpm + ' BPM'];
+    if (sum.takes) bits.push(sum.takes + (sum.takes === 1 ? ' take' : ' takes'));
+    if (sum.lines) bits.push(sum.lines + (sum.lines === 1 ? ' voice line' : ' voice lines'));
+    const item = document.createElement('div');
+    item.className = 'item';
+    item.innerHTML = '<div class="head"><b>' + esc(entry.name) + '</b><span class="hint">' + esc(bits.join(' · ') + (when ? ' · saved ' + when : '')) + '</span></div>';
+    const ctrls = document.createElement('div');
+    ctrls.className = 'ctrls';
+    const load = document.createElement('button');
+    load.className = 'btn small primary'; load.textContent = 'Load';
+    load.onclick = () => loadLibraryEntry(entry.id);
+    ctrls.appendChild(load);
+    const del = document.createElement('button');
+    del.className = 'btn small'; del.textContent = 'Delete';
+    del.onclick = () => {
+      if (!confirm('Delete the saved project “' + entry.name + '” from this device? This cannot be undone.')) return;
+      library = C.removeFromLibrary(library, entry.id);
+      if (persistLibrary()) $('libStatus').textContent = 'Deleted “' + entry.name + '” from this device.';
+      renderLibrary();
+    };
+    ctrls.appendChild(del);
+    item.appendChild(ctrls);
+    wrap.appendChild(item);
+  }
+}
+
+function loadLibraryEntry(id) {
+  const entry = C.findInLibrary(library, id);
+  if (!entry) return;
+  doStop();
+  project = C.projectFromJson(JSON.parse(JSON.stringify(entry.project)));
+  curPatId = project.patterns[0].id;
+  save();
+  refreshAll();
+  $('libStatus').textContent = 'Loaded “' + entry.name + '”. It is now your work in progress above and auto-saves as you edit.';
+}
+
+/* Re-render every project-driven part of the page (after New / Load). */
+function refreshAll() {
+  $('rootSelect').value = String(project.root);
+  $('scaleSelect').value = project.scale;
+  renderPatternAll(); renderSong(); renderLoopLayers(); renderTakes(); renderTtsLines();
+  syncTransport();
+  for (const L of project.loopLayers) ensureLoopBuf(L.file).catch(() => {});
 }
 
 /* ---------------- Patterns ---------------- */
@@ -630,7 +697,7 @@ function init() {
   }
 
   renderPatternAll(); renderChordBtns(); renderSong();
-  renderLoopLib(); renderLoopLayers(); renderTakes(); renderTtsLines();
+  renderLoopLib(); renderLoopLayers(); renderTakes(); renderTtsLines(); renderLibrary();
   syncTransport(); syncModeButtons(); renderVsProfileState();
 
   // Transport.
@@ -749,15 +816,27 @@ function init() {
     $('vsStatus').textContent = 'Saved as “My Voice” on this device.';
   };
 
+  // My Projects library.
+  $('btnLibSave').onclick = () => {
+    const entry = C.makeLibraryEntry($('libName').value, project);
+    library = C.upsertLibrary(library, entry);
+    if (persistLibrary()) {
+      $('libStatus').textContent = 'Saved “' + entry.name + '” on this device. Load it any time from the list below.';
+      $('libName').value = '';
+    }
+    renderLibrary();
+  };
+
   // Export + new.
   $('btnExportWav').onclick = doExport;
   $('btnNew').onclick = () => {
-    if (!confirm('Start a new project? Your current project on this device will be cleared (recorded takes stay in the browser storage but leave the song).')) return;
+    if (!confirm('Start a new project? Your current work in progress on this device will be cleared (projects you saved under My Projects stay saved, and recorded takes stay in the browser storage but leave the song).')) return;
+    doStop();
     S.clearProject();
     project = C.makeProject();
     curPatId = project.patterns[0].id;
     save();
-    renderPatternAll(); renderSong(); renderLoopLayers(); renderTakes(); renderTtsLines(); syncTransport();
+    refreshAll();
   };
 
   // Restore take buffers lazily (decoded on first use). Preload loop buffers

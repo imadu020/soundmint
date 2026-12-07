@@ -26,6 +26,9 @@ recording, effects, export) runs on the user's device with the Web Audio API.
   Explicitly **not** AI voice cloning — the page says so.
 - **Export** — OfflineAudioContext render of drums + melody + loops + takes
   to a downloadable WAV. Project autosaves to localStorage.
+- **My Projects** — a named library of saved projects in localStorage
+  (`soundmint.library.v1`): save the current project under a name, load it
+  back, or delete it. Labelled in the UI as saved on this device only.
 
 ## Develop / test
 ```

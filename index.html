@@ -47,8 +47,8 @@ gtag('config', 'G-TPGWKC2JJ9');
 </header>
 
 <section class="hero">
-  <h1>A music studio in your browser — <span class="accent">beats, melodies, voice</span></h1>
-  <p class="sub">Build a drum beat, write a melody on the piano roll, layer licensed loops, record your voice over it, add spoken lines in many languages, and export a WAV. Everything runs on your device.</p>
+  <h1>Make a song in your browser — <span class="accent">beats, melodies and your voice</span>, exported as WAV</h1>
+  <p class="sub">Build a drum beat, write a melody on the piano roll, layer licensed loops, record your voice over it, add spoken lines in many languages, and export a WAV. It's free, there's no sign-up, and nothing is uploaded — everything runs on your device, your work auto-saves as you go, and you can keep a whole library of your own projects below.</p>
   <div class="badges">
     <span>✓ Free</span><span>✓ No sign-up</span><span>✓ Nothing is uploaded</span><span>✓ Works offline after load</span>
   </div>
@@ -125,6 +125,19 @@ gtag('config', 'G-TPGWKC2JJ9');
     <div id="songChain"></div>
     <div class="row"><span class="hint">Add:</span><span id="songAddBtns"></span></div>
     <p class="hint" id="songDurReadout"></p>
+  </section>
+
+  <!-- MY PROJECTS -->
+  <section class="card">
+    <h2>My Projects <span class="tag">saved on this device only</span></h2>
+    <p class="hint">The song above auto-saves as you work, so you never lose it. To keep more than one song, save it here under a name — then load it back any time and carry on where you left off: patterns, tempo, swing, key, loops, takes and voice lines all come back with it. Projects are stored in this browser on this device only — nothing is uploaded, there is no account, and clearing your browser data removes them.</p>
+    <div class="row">
+      <label class="grow">Project name <input type="text" id="libName" maxlength="60" placeholder="e.g. Friday night beat"></label>
+      <button id="btnLibSave" class="btn primary" type="button">Save current project</button>
+    </div>
+    <p class="status" id="libStatus"></p>
+    <h3>Saved projects</h3>
+    <div id="libList"><p class="hint">No saved projects yet.</p></div>
   </section>
 
   <div class="cols">
