@@ -109,6 +109,34 @@ export function noteOn(ctx, dest, midi, time, dur, inst, vel = 0.8) {
       o.frequency.value = freq; o.detune.value = det;
       o.connect(f); o.start(time); o.stop(end + 0.3);
     }
+  } else if (inst === 'chip') {
+    // Chiptune lead: a single square wave, bright and punchy, with a fast
+    // attack and a tight release — pure synthesis, no samples.
+    const o = ctx.createOscillator(); o.type = 'square'; o.frequency.value = freq;
+    const f = ctx.createBiquadFilter(); f.type = 'lowpass'; f.frequency.value = 4200;
+    const og = ctx.createGain();
+    og.gain.setValueAtTime(0.0001, time);
+    og.gain.exponentialRampToValueAtTime(vel * 0.22, time + 0.006);
+    og.gain.setValueAtTime(vel * 0.22, time + Math.max(0.02, dur - 0.03));
+    og.gain.exponentialRampToValueAtTime(0.001, end);
+    o.connect(f); f.connect(og); og.connect(g);
+    o.start(time); o.stop(end + 0.02);
+  } else if (inst === 'softpad') {
+    // Soft pad: two detuned triangle waves through a dark lowpass, with a
+    // slow swell in and a gentle tail — pure synthesis, no samples.
+    const f = ctx.createBiquadFilter(); f.type = 'lowpass'; f.frequency.value = 720;
+    const og = ctx.createGain();
+    const atk = Math.min(0.5, dur * 0.4);
+    og.gain.setValueAtTime(0.0001, time);
+    og.gain.exponentialRampToValueAtTime(vel * 0.2, time + atk);
+    og.gain.setValueAtTime(vel * 0.2, time + Math.max(atk, dur - 0.2));
+    og.gain.exponentialRampToValueAtTime(0.001, end + 0.4);
+    f.connect(og); og.connect(g);
+    for (const det of [-5, 5]) {
+      const o = ctx.createOscillator(); o.type = 'triangle';
+      o.frequency.value = freq; o.detune.value = det;
+      o.connect(f); o.start(time); o.stop(end + 0.45);
+    }
   } else { // lead
     const f = ctx.createBiquadFilter(); f.type = 'lowpass'; f.Q.value = 4;
     f.frequency.setValueAtTime(2600, time);

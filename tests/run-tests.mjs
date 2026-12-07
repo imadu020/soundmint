@@ -1,6 +1,7 @@
 /* SoundMint unit tests — pure logic in assets/js/core.js. Run: npm test */
 import assert from 'node:assert';
 import * as C from '../assets/js/core.js';
+import { noteOn } from '../assets/js/audio.js';
 
 let pass = 0, fail = 0;
 function test(name, fn) {
@@ -243,6 +244,145 @@ test('wav: silence encodes to zeros; clipping is clamped', () => {
   const v2 = new DataView(loud.buffer, loud.byteOffset, loud.byteLength);
   assert.equal(v2.getInt16(44, true), 0x7FFF);
   assert.equal(v2.getInt16(46, true), -0x8000);
+});
+
+/* --- MIDI export: header, tempo, and a full parse-back of the note set --- */
+function parseMidi(bytes) {
+  const dv = new DataView(bytes.buffer, bytes.byteOffset, bytes.byteLength);
+  const str = (o, n) => String.fromCharCode(...bytes.slice(o, o + n));
+  assert.equal(str(0, 4), 'MThd');
+  const format = dv.getUint16(8, false), ntrk = dv.getUint16(10, false), div = dv.getUint16(12, false);
+  let off = 14, tempo = null;
+  const notes = [];
+  for (let t = 0; t < ntrk; t++) {
+    assert.equal(str(off, 4), 'MTrk');
+    const len = dv.getUint32(off + 4, false);
+    let p = off + 8;
+    const end = p + len;
+    let tick = 0, status = 0;
+    const open = new Map();
+    const readVlq = () => { let v = 0; for (;;) { const b = bytes[p++]; v = (v << 7) | (b & 0x7F); if (!(b & 0x80)) return v; } };
+    while (p < end) {
+      tick += readVlq();
+      if (bytes[p] & 0x80) status = bytes[p++];
+      if (status === 0xFF) {
+        const type = bytes[p++]; const mlen = readVlq();
+        if (type === 0x51) tempo = (bytes[p] << 16) | (bytes[p + 1] << 8) | bytes[p + 2];
+        p += mlen; status = 0;
+      } else if (status === 0xF0 || status === 0xF7) {
+        p += readVlq(); status = 0;
+      } else {
+        const hi = status & 0xF0, ch = status & 0x0F;
+        const d1 = bytes[p++];
+        const d2 = (hi === 0xC0 || hi === 0xD0) ? null : bytes[p++];
+        if (hi === 0x90 && d2 > 0) open.set(ch + ':' + d1, tick);
+        else if (hi === 0x80 || (hi === 0x90 && d2 === 0)) {
+          const key = ch + ':' + d1, start = open.get(key);
+          if (start !== undefined) { notes.push({ ch, pitch: d1, start, dur: tick - start }); open.delete(key); }
+        }
+      }
+    }
+    off = end;
+  }
+  return { format, ntrk, div, tempo, notes };
+}
+const byNote = (a, b) => a.ch - b.ch || a.start - b.start || a.pitch - b.pitch;
+
+test('midi: header is format 1 at 480 PPQ and the tempo meta matches the project BPM', () => {
+  const proj = C.makeProject();
+  proj.bpm = 120;
+  const m = parseMidi(C.encodeMidi(proj));
+  assert.equal(m.format, 1);
+  assert.equal(m.div, 480);
+  assert.equal(m.tempo, 500000, '120 BPM = 500000 µs per quarter note');
+  proj.bpm = 90;
+  assert.equal(parseMidi(C.encodeMidi(proj)).tempo, Math.round(60000000 / 90));
+});
+test('midi: parsing the file back returns exactly the song note set (drums + every instrument)', () => {
+  const proj = C.makeProject(); // starter groove: kick/snare/chat hits, no notes
+  proj.bpm = 112;
+  proj.patterns[0].notes.push(
+    { midi: 69, step: 0, len: 4, inst: 'lead' },
+    { midi: 45, step: 4, len: 8, inst: 'bass' },
+    { midi: 72, step: 8, len: 2, inst: 'chip' },
+    { midi: 65, step: 10, len: 6, inst: 'softpad' },
+    { midi: 77, step: 12, len: 1, inst: 'pluck' },
+    { midi: 60, step: 14, len: 2, inst: 'pad' },
+  );
+  const p2 = C.makePattern('P2', 16);
+  p2.drums.kick[0] = true; p2.drums.ohat[7] = true;
+  p2.notes.push({ midi: 81, step: 3, len: 3, inst: 'chip' });
+  proj.patterns.push(p2);
+  proj.song = [proj.patterns[0].id, p2.id];
+  const flat = C.flattenSong(proj);
+  const expected = [
+    ...flat.notes.map(n => ({ ch: C.MIDI_CHANNELS[n.inst] ?? 0, pitch: n.midi, start: n.step * C.MIDI_STEP_TICKS, dur: (n.len || 1) * C.MIDI_STEP_TICKS })),
+    ...flat.drumHits.map(h => ({ ch: 9, pitch: C.MIDI_DRUM_NOTES[h.row], start: h.step * C.MIDI_STEP_TICKS, dur: C.MIDI_DRUM_TICKS })),
+  ].sort(byNote);
+  const m = parseMidi(C.encodeMidi(proj));
+  assert.deepEqual(m.notes.sort(byNote), expected);
+  assert.equal(m.ntrk, 1 + 6 + 1, 'conductor + six instrument tracks + drum track');
+});
+
+/* --- Share-a-song link: URL-safe, round-trips to the identical project --- */
+test('share: the encoded link round-trips to the identical project state', () => {
+  const proj = C.makeProject();
+  proj.bpm = 132; proj.swing = 0.2; proj.root = 57; proj.scale = 'dorian';
+  proj.patterns[0].notes.push(
+    { midi: 69, step: 0, len: 4, inst: 'chip' },
+    { midi: 65, step: 4, len: 2, inst: 'softpad' },
+  );
+  proj.loopLayers.push({ id: 'loop_x', file: 'aces-high-loop.mp3', title: 'Aces High', startBar: 0, bars: 4, vol: 0.7, trimStart: 0, trimEnd: 90 });
+  proj.ttsLines.push({ id: 'l1', text: 'héllo wörld', voiceURI: '', rate: 1, pitch: 1, bar: 0 });
+  const enc = C.encodeShareProject(proj);
+  assert.match(enc, /^[A-Za-z0-9_-]+$/, 'base64url alphabet only — safe in a URL hash');
+  const expected = C.projectFromJson(JSON.parse(JSON.stringify(proj)));
+  assert.deepEqual(C.decodeShareProject(enc), expected);
+  assert.deepEqual(C.projectFromShareHash('#s=' + enc), expected, 'hash form parses too');
+  assert.equal(C.projectFromShareHash(''), null);
+  assert.equal(C.projectFromShareHash('#other'), null);
+});
+test('share: garbage payloads decode to null, and recorded takes never travel in a link', () => {
+  assert.equal(C.decodeShareProject('not a link!!'), null);
+  assert.equal(C.decodeShareProject(''), null);
+  assert.equal(C.decodeShareProject('AAAA'), null, 'valid base64 but not a project');
+  const proj = C.makeProject();
+  proj.takes.push({ id: 'take_1', name: 'Take 1', startBar: 0, dur: 3.2, vol: 0.9, pan: 0, fx: {} });
+  const back = C.decodeShareProject(C.encodeShareProject(proj));
+  assert.deepEqual(back.takes, [], 'take audio lives in device storage, so the link carries none');
+});
+
+/* --- New synth voices: instantiate and schedule without errors --- */
+function stubCtx() {
+  const started = [];
+  const param = () => ({ value: 0, setValueAtTime() {}, exponentialRampToValueAtTime() {}, linearRampToValueAtTime() {} });
+  return {
+    started,
+    createGain: () => ({ gain: param(), connect() {} }),
+    createOscillator: () => {
+      const o = { type: '', frequency: param(), detune: param(), connect() {}, start() { started.push(o.type); }, stop() {} };
+      return o;
+    },
+    createBiquadFilter: () => ({ type: '', frequency: param(), Q: param(), gain: param(), connect() {} }),
+  };
+}
+test('voices: chip is a square-wave lead and softpad a detuned triangle pair', () => {
+  const dest = { connect() {} };
+  const chipCtx = stubCtx();
+  noteOn(chipCtx, dest, 72, 0, 0.4, 'chip');
+  assert.deepEqual(chipCtx.started, ['square']);
+  const padCtx = stubCtx();
+  noteOn(padCtx, dest, 60, 0, 1.2, 'softpad');
+  assert.deepEqual(padCtx.started, ['triangle', 'triangle']);
+});
+test('voices: every instrument in the list schedules notes without errors', () => {
+  const dest = { connect() {} };
+  for (const inst of C.INSTRUMENTS) {
+    const ctx = stubCtx();
+    noteOn(ctx, dest, 64, 0, 0.5, inst);
+    assert.ok(ctx.started.length >= 1, inst + ' started at least one oscillator');
+  }
+  assert.deepEqual(C.INSTRUMENTS, ['lead', 'bass', 'pluck', 'pad', 'chip', 'softpad']);
 });
 
 console.log('\n' + pass + ' passed, ' + fail + ' failed');

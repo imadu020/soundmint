@@ -24,6 +24,18 @@ const ROLL_TOP = 72, ROLL_BOT = 48; // C5..C3
 
 let project = C.projectFromJson(S.loadProject() || C.makeProject());
 let library = S.loadLibrary();
+
+/* Share-a-song: a #s= link carries a whole project. Opening one shows
+   that song read-only — the visitor's own autosaved work is kept aside
+   untouched until they choose "Copy to my projects" or go back. */
+let ownProject = null;
+let sharedMode = false;
+const sharedProject = C.projectFromShareHash(location.hash);
+if (sharedProject) {
+  ownProject = project;
+  project = sharedProject;
+  sharedMode = true;
+}
 let curPatId = project.patterns[0].id;
 let mode = 'song';
 const engine = new Engine();
@@ -35,6 +47,7 @@ let saveTimer = null;
 const curPat = () => project.patterns.find(p => p.id === curPatId) || project.patterns[0];
 
 function save() {
+  if (sharedMode) { $('saveState').textContent = 'Shared song — view only'; return; }
   $('saveState').textContent = 'Saving…';
   clearTimeout(saveTimer);
   saveTimer = setTimeout(() => {
@@ -659,6 +672,67 @@ async function doExport() {
   btn.disabled = false;
 }
 
+/* ---------------- MIDI export & share-a-song ---------------- */
+
+function doExportMidi() {
+  try {
+    const bytes = C.encodeMidi(project);
+    downloadBlob(new Blob([bytes], { type: 'audio/midi' }), 'soundmint-song.mid');
+    const flat = C.flattenSong(project);
+    $('shareStatus').textContent = 'Exported soundmint-song.mid — ' + flat.notes.length + ' notes and ' + flat.drumHits.length + ' drum hits at ' + project.bpm + ' BPM, one track per instrument. It opens in any DAW.';
+  } catch (e) {
+    $('shareStatus').textContent = 'MIDI export failed on this device: ' + e.message;
+  }
+}
+
+async function doShareSong() {
+  const url = location.origin + location.pathname + '#s=' + C.encodeShareProject(project);
+  try {
+    await navigator.clipboard.writeText(url);
+    $('shareStatus').textContent = 'Share link copied — anyone who opens it hears this song here, read-only, and can copy it into their own projects. Recorded takes are not in the link (their audio never leaves your device).';
+  } catch (e) {
+    window.prompt('Copy your share link:', url);
+    $('shareStatus').textContent = 'Share link ready above — anyone who opens it hears this song here, read-only.';
+  }
+}
+
+/* Leave shared view: drop the #s= hash so a reload returns to normal. */
+function exitSharedMode() {
+  sharedMode = false;
+  document.body.classList.remove('shared-view');
+  $('shareBanner').hidden = true;
+  document.querySelectorAll('main section.card:not(#shareBanner)').forEach(s => { s.inert = false; s.removeAttribute('inert'); });
+  try { history.replaceState(null, '', location.pathname + location.search); } catch (e) {}
+}
+
+function setupSharedMode() {
+  document.body.classList.add('shared-view');
+  $('shareBanner').hidden = false;
+  $('saveState').textContent = 'Shared song — view only';
+  // Read-only: every editing card goes inert; transport (Play) stays live.
+  document.querySelectorAll('main section.card:not(#shareBanner)').forEach(s => { s.inert = true; s.setAttribute('inert', ''); });
+  $('btnShareCopy').onclick = () => {
+    const entry = C.makeLibraryEntry('Shared song', project);
+    library = C.upsertLibrary(library, entry);
+    if (!persistLibrary()) return;
+    exitSharedMode();
+    curPatId = project.patterns[0].id;
+    save();
+    refreshAll(); renderLibrary();
+    $('libStatus').textContent = '“Shared song” is now in your projects below — and it is your work in progress above, ready to edit.';
+    $('shareBannerStatus').textContent = '';
+    document.getElementById('shareBanner').hidden = true;
+  };
+  $('btnShareDismiss').onclick = () => {
+    doStop();
+    project = ownProject || C.projectFromJson(S.loadProject() || C.makeProject());
+    exitSharedMode();
+    curPatId = project.patterns[0].id;
+    refreshAll();
+    $('saveState').textContent = 'Saved on this device';
+  };
+}
+
 /* ---------------- Wiring ---------------- */
 
 function syncModeButtons() {
@@ -829,6 +903,9 @@ function init() {
 
   // Export + new.
   $('btnExportWav').onclick = doExport;
+  $('btnExportMidi').onclick = doExportMidi;
+  $('btnShareSong').onclick = doShareSong;
+  if (sharedMode) setupSharedMode();
   $('btnNew').onclick = () => {
     if (!confirm('Start a new project? Your current work in progress on this device will be cleared (projects you saved under My Projects stay saved, and recorded takes stay in the browser storage but leave the song).')) return;
     doStop();

@@ -5,8 +5,9 @@
    No popunder, no social bar.
    Download pattern (7 Dec 2026): the site's real Smartlink — the same URL
    labelled "Sponsored" in every footer — opens once per session in a new
-   tab when the genuine Export WAV button is clicked. The WAV download
-   itself is never blocked or delayed. */
+   tab when a genuine download button (Export WAV, or Export MIDI since
+   the Beyond-Winners wave) is clicked. The download itself is never
+   blocked or delayed. */
 window.ADS_CONFIG = {
   smartlink: "https://araplhn.org/4/a900d2e56fe69ee354db199b00657ed5",
   slots: {
@@ -44,14 +45,21 @@ window.ADS_CONFIG = {
      never prevents, blocks or delays the export/download itself. */
   function wireDownload() {
     var url = cfg.smartlink;
-    var btn = document.getElementById("btnExportWav");
-    if (!url || !btn) return;
-    btn.addEventListener("click", function () {
-      try {
-        if (sessionStorage.getItem("soundmint-smartlink-opened")) return;
-        sessionStorage.setItem("soundmint-smartlink-opened", "1");
-      } catch (e) { /* storage unavailable: still open once per page load */ if (wireDownload.opened) return; wireDownload.opened = true; }
-      window.open(url, "_blank", "noopener");
+    if (!url) return;
+    /* Export WAV and Export MIDI are both genuine downloads: the same
+       once-per-session Smartlink open applies to either, and whichever
+       is clicked first uses up the one open. Neither download is ever
+       prevented, blocked or delayed. */
+    ["btnExportWav", "btnExportMidi"].forEach(function (id) {
+      var btn = document.getElementById(id);
+      if (!btn) return;
+      btn.addEventListener("click", function () {
+        try {
+          if (sessionStorage.getItem("soundmint-smartlink-opened")) return;
+          sessionStorage.setItem("soundmint-smartlink-opened", "1");
+        } catch (e) { /* storage unavailable: still open once per page load */ if (wireDownload.opened) return; wireDownload.opened = true; }
+        window.open(url, "_blank", "noopener");
+      });
     });
   }
   function run() {

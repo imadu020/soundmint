@@ -122,7 +122,7 @@ export function bpmFromTaps(tapTimesMs) {
 /* ---------------- Patterns & songs ---------------- */
 
 export const DRUM_ROWS = ['kick', 'snare', 'clap', 'chat', 'ohat', 'perc'];
-export const INSTRUMENTS = ['lead', 'bass', 'pluck', 'pad'];
+export const INSTRUMENTS = ['lead', 'bass', 'pluck', 'pad', 'chip', 'softpad'];
 
 let _uid = 1;
 export function uid(prefix = 'id') { return prefix + '_' + (_uid++) + '_' + Math.random().toString(36).slice(2, 7); }
@@ -262,6 +262,158 @@ export function projectFromJson(json) {
     if (!Array.isArray(pat.notes)) pat.notes = [];
   }
   return p;
+}
+
+/* ---------------- MIDI export ----------------
+   Standard MIDI File (format 1): a conductor track carrying the tempo
+   from the project BPM, one track per instrument used, and a drum track
+   on channel 10 (GM drum map). A step is a 16th note; at 480 ticks per
+   quarter note a step is exactly 120 ticks. The grid is exported
+   straight (no swing) — that is what DAWs expect from an interchange
+   file. Loops and recorded takes are audio, so they cannot be in a
+   MIDI file; the UI says so plainly. */
+
+export const MIDI_PPQ = 480;
+export const MIDI_STEP_TICKS = MIDI_PPQ / 4; // one 16th note
+export const MIDI_DRUM_NOTES = { kick: 36, snare: 38, clap: 39, chat: 42, ohat: 46, perc: 56 };
+export const MIDI_CHANNELS = { lead: 0, bass: 1, pluck: 2, pad: 3, chip: 4, softpad: 5 };
+const MIDI_PROGRAMS = { lead: 81, bass: 38, pluck: 45, pad: 89, chip: 80, softpad: 88 };
+export const MIDI_DRUM_TICKS = 30; // drum hits are one-shots: a 64th-note blip
+
+function vlqBytes(n) {
+  n = Math.max(0, Math.floor(n));
+  const bytes = [n & 0x7F];
+  n >>= 7;
+  while (n > 0) { bytes.unshift((n & 0x7F) | 0x80); n >>= 7; }
+  return bytes;
+}
+
+function midiTrackChunk(events) {
+  // events: [{tick, order, bytes}] — sorted by tick, then order, then stable.
+  const sorted = events
+    .map((e, i) => ({ ...e, i }))
+    .sort((a, b) => a.tick - b.tick || a.order - b.order || a.i - b.i);
+  const data = [];
+  let last = 0;
+  for (const e of sorted) {
+    data.push(...vlqBytes(e.tick - last), ...e.bytes);
+    last = e.tick;
+  }
+  data.push(0x00, 0xFF, 0x2F, 0x00); // end of track
+  const out = new Uint8Array(8 + data.length);
+  const wstr = (off, s) => { for (let i = 0; i < s.length; i++) out[off + i] = s.charCodeAt(i); };
+  wstr(0, 'MTrk');
+  new DataView(out.buffer).setUint32(4, data.length, false);
+  out.set(data, 8);
+  return out;
+}
+
+function textMeta(type, text) {
+  const bytes = [...text].map(c => c.charCodeAt(0) & 0x7F);
+  return [0xFF, type, ...vlqBytes(bytes.length), ...bytes];
+}
+
+export function encodeMidi(project) {
+  const p = projectFromJson(JSON.parse(JSON.stringify(project)));
+  const flat = flattenSong(p);
+  const tracks = [];
+
+  // Conductor track: 4/4 time signature + tempo from the project BPM.
+  const mpq = Math.round(60000000 / p.bpm); // microseconds per quarter note
+  tracks.push(midiTrackChunk([
+    { tick: 0, order: 0, bytes: [0xFF, 0x58, 0x04, 0x04, 0x02, 0x18, 0x08] },
+    { tick: 0, order: 1, bytes: [0xFF, 0x51, 0x03, (mpq >> 16) & 0xFF, (mpq >> 8) & 0xFF, mpq & 0xFF] },
+  ]));
+
+  // One track per instrument that actually has notes.
+  const byInst = new Map();
+  for (const n of flat.notes) {
+    const inst = INSTRUMENTS.includes(n.inst) ? n.inst : 'lead';
+    if (!byInst.has(inst)) byInst.set(inst, []);
+    byInst.get(inst).push(n);
+  }
+  for (const inst of INSTRUMENTS) {
+    const list = byInst.get(inst);
+    if (!list || !list.length) continue;
+    const ch = MIDI_CHANNELS[inst];
+    const events = [
+      { tick: 0, order: 0, bytes: textMeta(0x03, 'SoundMint ' + inst) },
+      { tick: 0, order: 1, bytes: [0xC0 | ch, MIDI_PROGRAMS[inst]] },
+    ];
+    for (const n of list) {
+      const on = n.step * MIDI_STEP_TICKS;
+      const off = (n.step + Math.max(1, n.len || 1)) * MIDI_STEP_TICKS;
+      events.push({ tick: on, order: 2, bytes: [0x90 | ch, clamp(n.midi, 0, 127), 100] });
+      events.push({ tick: off, order: 1, bytes: [0x80 | ch, clamp(n.midi, 0, 127), 0] });
+    }
+    tracks.push(midiTrackChunk(events));
+  }
+
+  // Drum track on channel 10 (index 9), GM drum notes.
+  if (flat.drumHits.length) {
+    const events = [{ tick: 0, order: 0, bytes: textMeta(0x03, 'SoundMint drums') }];
+    for (const h of flat.drumHits) {
+      const note = MIDI_DRUM_NOTES[h.row];
+      if (note == null) continue;
+      const on = h.step * MIDI_STEP_TICKS;
+      events.push({ tick: on, order: 2, bytes: [0x99, note, 100] });
+      events.push({ tick: on + MIDI_DRUM_TICKS, order: 1, bytes: [0x89, note, 0] });
+    }
+    tracks.push(midiTrackChunk(events));
+  }
+
+  if (tracks.length === 1) { // empty song: still emit one (empty) track
+    tracks.push(midiTrackChunk([{ tick: 0, order: 0, bytes: textMeta(0x03, 'SoundMint') }]));
+  }
+
+  const total = 14 + tracks.reduce((a, t) => a + t.length, 0);
+  const out = new Uint8Array(total);
+  const wstr = (off, s) => { for (let i = 0; i < s.length; i++) out[off + i] = s.charCodeAt(i); };
+  wstr(0, 'MThd');
+  const hv = new DataView(out.buffer);
+  hv.setUint32(4, 6, false);
+  hv.setUint16(8, 1, false);              // format 1
+  hv.setUint16(10, tracks.length, false); // track count
+  hv.setUint16(12, MIDI_PPQ, false);      // ticks per quarter note
+  let off = 14;
+  for (const t of tracks) { out.set(t, off); off += t.length; }
+  return out;
+}
+
+/* ---------------- Share-a-song link ----------------
+   The whole project travels in the URL hash (#s=…), base64url-encoded.
+   Recorded takes cannot travel: their audio lives in this device's
+   IndexedDB, so a shared copy carries patterns, drums, melody, loops,
+   tempo/swing/key and voice lines — and an empty takes list. Opening
+   the link never touches the visitor's own saved work unless they
+   choose "Copy to my projects". */
+
+export function encodeShareProject(project) {
+  const copy = projectFromJson(JSON.parse(JSON.stringify(project)));
+  copy.takes = [];
+  const bytes = new TextEncoder().encode(JSON.stringify(copy));
+  let bin = '';
+  const CHUNK = 0x8000;
+  for (let i = 0; i < bytes.length; i += CHUNK) {
+    bin += String.fromCharCode(...bytes.subarray(i, i + CHUNK));
+  }
+  return btoa(bin).replace(/\+/g, '-').replace(/\//g, '_').replace(/=+$/, '');
+}
+
+export function decodeShareProject(str) {
+  try {
+    if (typeof str !== 'string' || !/^[A-Za-z0-9_-]+$/.test(str)) return null;
+    const b64 = str.replace(/-/g, '+').replace(/_/g, '/');
+    const bin = atob(b64 + '='.repeat((4 - (b64.length % 4)) % 4));
+    const bytes = new Uint8Array(bin.length);
+    for (let i = 0; i < bin.length; i++) bytes[i] = bin.charCodeAt(i);
+    return projectFromJson(new TextDecoder().decode(bytes));
+  } catch (e) { return null; }
+}
+
+export function projectFromShareHash(hash) {
+  const m = /[#&]s=([A-Za-z0-9_-]+)/.exec(String(hash || ''));
+  return m ? decodeShareProject(m[1]) : null;
 }
 
 /* ---------------- PCM helpers & WAV ---------------- */

@@ -57,6 +57,17 @@ gtag('config', 'G-TPGWKC2JJ9');
 <div class="ad-slot leader-slot" data-slot="page-top"></div>
 
 <main>
+  <!-- SHARED SONG BANNER (only shown when a #s= share link was opened) -->
+  <section class="card share-banner" id="shareBanner" hidden>
+    <h2>A song was shared with you</h2>
+    <p class="hint">You are hearing someone else's song, exactly as they made it — this view is read-only and your own saved work on this device is untouched. Press Play to hear it. If you like it, copy it into your projects and it becomes yours to edit. (Recorded voice takes can't travel inside a link, so a shared song carries the drums, melody, loops and voice lines only.)</p>
+    <div class="row">
+      <button id="btnShareCopy" class="btn primary" type="button">Copy to my projects</button>
+      <button id="btnShareDismiss" class="btn" type="button">Back to my own song</button>
+    </div>
+    <p class="status" id="shareBannerStatus"></p>
+  </section>
+
   <!-- TRANSPORT -->
   <div class="transport" id="transport">
     <div class="group">
@@ -100,7 +111,7 @@ gtag('config', 'G-TPGWKC2JJ9');
     <h3>Piano roll — click to add a note, click a note to remove it</h3>
     <div class="row">
       <label>Instrument
-        <select id="instSelect"><option value="lead">Synth lead</option><option value="bass">Bass</option><option value="pluck">Pluck</option><option value="pad">Pad</option></select>
+        <select id="instSelect"><option value="lead">Synth lead</option><option value="bass">Bass</option><option value="pluck">Pluck</option><option value="pad">Pad</option><option value="chip">Chiptune lead</option><option value="softpad">Soft pad</option></select>
       </label>
       <label>Key (root)
         <select id="rootSelect"></select>
@@ -226,6 +237,13 @@ gtag('config', 'G-TPGWKC2JJ9');
     <p class="hint">Renders your drums, melody, loops and recorded takes into one WAV file, on this device. Long songs on slow phones can take a while — that's the honest trade-off of free, private, on-device rendering. Voice lines (Text-to-Audio) are not included, for the browser reason explained above.</p>
     <button id="btnExportWav" class="btn primary big" type="button">Export WAV</button>
     <p class="status" id="exportStatus"></p>
+    <h3>Take it into a DAW — or send it to a friend</h3>
+    <p class="hint">Export MIDI saves the song as a standard .mid file — every drum hit and melody note on its own track, at this project's tempo — which opens in FL Studio, Ableton, GarageBand and every other DAW. Backing loops and recorded takes are audio, so they are not inside a MIDI file. A share link packs the whole song into the link itself: anyone who opens it hears the song here, read-only, and can copy it into their own projects. Nothing is uploaded — the song travels inside the link, and recorded takes stay on your device.</p>
+    <div class="row">
+      <button id="btnExportMidi" class="btn primary" type="button">Export MIDI</button>
+      <button id="btnShareSong" class="btn" type="button">Share this song (link)</button>
+    </div>
+    <p class="status" id="shareStatus"></p>
   </section>
 
   <div class="ad-slot" data-slot="in-content"></div>
