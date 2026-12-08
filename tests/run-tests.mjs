@@ -1,7 +1,8 @@
 /* SoundMint unit tests — pure logic in assets/js/core.js. Run: npm test */
 import assert from 'node:assert';
 import * as C from '../assets/js/core.js';
-import { noteOn } from '../assets/js/audio.js';
+import { noteOn, takeChain } from '../assets/js/audio.js';
+import { speakLine } from '../assets/js/tts.js';
 
 let pass = 0, fail = 0;
 function test(name, fn) {
@@ -85,7 +86,8 @@ test('song: flattening offsets the second pattern by the first pattern length', 
   assert.equal(flat.segments[1].startBar, 1);
 });
 test('song: duration uses bpm + swing consistently', () => {
-  const proj = C.makeProject(); // 16 steps
+  const proj = C.makeProject();
+  proj.song = [proj.patterns[0].id]; // pin to one 16-step pattern
   proj.bpm = 120; proj.swing = 0;
   assert.ok(near(C.songDurationSec(proj), 2.0, 1e-9));
   proj.bpm = 60;
@@ -95,8 +97,9 @@ test('project: JSON round-trip; garbage input falls back to a valid project', ()
   const proj = C.makeProject();
   proj.patterns[0].notes.push({ midi: 65, step: 3, len: 4, inst: 'pad' });
   const back = C.projectFromJson(C.projectToJson(proj));
-  assert.equal(back.patterns[0].notes.length, 1);
-  assert.equal(back.patterns[0].notes[0].midi, 65);
+  const pushed = back.patterns[0].notes.find(n => n.midi === 65 && n.inst === 'pad');
+  assert.ok(pushed, 'the pushed note survives the round-trip');
+  assert.equal(pushed.step, 3); assert.equal(pushed.len, 4);
   const junk = C.projectFromJson('{"patterns": []}');
   assert.ok(junk.patterns.length >= 1 && junk.song.length >= 1);
   const clamped = C.projectFromJson(JSON.stringify({ ...proj, bpm: 9999 }));
@@ -383,6 +386,80 @@ test('voices: every instrument in the list schedules notes without errors', () =
     assert.ok(ctx.started.length >= 1, inst + ' started at least one oscillator');
   }
   assert.deepEqual(C.INSTRUMENTS, ['lead', 'bass', 'pluck', 'pad', 'chip', 'softpad']);
+});
+
+/* --- Phase 2A: starter project, chord folding, export names, take EQ, TTS --- */
+test('starter: first-run project has a lead melody in roll range and a 4-bar song', () => {
+  const proj = C.makeProject();
+  const notes = proj.patterns[0].notes;
+  assert.ok(notes.length >= 4, 'starter melody has several notes, got ' + notes.length);
+  assert.ok(notes.every(n => n.inst === 'lead'), 'starter melody uses the lead');
+  assert.ok(notes.every(n => n.midi >= 48 && n.midi <= 72), 'every starter note is visible in the roll');
+  assert.ok(notes.every(n => [0, 2, 4, 7, 9].includes(((n.midi - 60) % 12 + 12) % 12)), 'notes are C-major pentatonic');
+  assert.equal(proj.song.length, 4, 'song chain repeats the starter pattern 4x');
+  assert.ok(proj.song.every(id => id === proj.patterns[0].id));
+  const dur = C.songDurationSec(proj); // 4 bars at 112 BPM
+  assert.ok(dur > 7.5 && dur < 9.5, 'first Play is about 8 s of groove, got ' + dur);
+  // The starter drum groove is unchanged.
+  assert.deepEqual(proj.patterns[0].drums.kick.map((v, i) => v ? i : -1).filter(i => i >= 0), [0, 4, 8, 12]);
+});
+test('chords: foldIntoRange folds out-of-roll tones in by octave', () => {
+  assert.equal(C.foldIntoRange(36), 48);
+  assert.equal(C.foldIntoRange(47), 59);
+  assert.equal(C.foldIntoRange(60), 60);
+  assert.equal(C.foldIntoRange(72), 72);
+  assert.equal(C.foldIntoRange(84), 72);
+  assert.equal(C.foldIntoRange(85), 61);
+  for (let m = 24; m <= 108; m++) {
+    const f = C.foldIntoRange(m);
+    assert.ok(f >= 48 && f <= 72 && (f - m) % 12 === 0, 'tone ' + m + ' folds to same pitch class in range, got ' + f);
+  }
+  // Every degree chord, folded, is fully visible in the roll.
+  for (const root of [36, 48, 57, 60, 72]) {
+    for (let d = 1; d <= 7; d++) {
+      for (const m of C.degreeChord(root, 'major', d).map(x => C.foldIntoRange(x))) {
+        assert.ok(m >= 48 && m <= 72);
+      }
+    }
+  }
+});
+test('export names: project name is slugified, unnamed falls back to soundmint-song', () => {
+  assert.equal(C.exportFileName('Friday Night!', 'wav'), 'soundmint-friday-night.wav');
+  assert.equal(C.exportFileName('  My   Beat 2 ', 'mid'), 'soundmint-my-beat-2.mid');
+  assert.equal(C.exportFileName('', 'wav'), 'soundmint-song.wav');
+  assert.equal(C.exportFileName(null, 'mid'), 'soundmint-song.mid');
+  assert.equal(C.exportFileName('!!!', 'wav'), 'soundmint-song.wav');
+  assert.equal(C.slugifyName('Déjà Vu'), 'd-j-vu', 'non-ascii runs collapse to dashes');
+});
+test('take chain: EQ sliders land on lowshelf/peaking/highshelf gains', () => {
+  const filters = [];
+  const param = (v) => ({ value: v || 0 });
+  const ctx = {
+    createGain: () => ({ gain: param(), connect() {} }),
+    createBiquadFilter: () => { const f = { type: '', frequency: param(), Q: param(), gain: param(), connect() {} }; filters.push(f); return f; },
+    createStereoPanner: () => ({ pan: param(), connect() {} }),
+  };
+  takeChain(ctx, { connect() {} }, null, { low: -6, mid: 3, high: 12 });
+  assert.deepEqual(filters.map(f => f.type), ['lowshelf', 'peaking', 'highshelf']);
+  assert.deepEqual(filters.map(f => f.gain.value), [-6, 3, 12]);
+});
+test('tts: a voice object that throws on assignment cannot kill the line', () => {
+  const spoken = [];
+  globalThis.window = { speechSynthesis: {} };
+  globalThis.speechSynthesis = { speak: (u) => spoken.push(u), cancel() {} };
+  globalThis.SpeechSynthesisUtterance = class {
+    constructor(text) { this.text = text; }
+    set voice(v) { throw new Error('bad voice'); }
+    get voice() { return null; }
+  };
+  try {
+    const ok = speakLine({ text: 'hello', rate: 1, pitch: 1 }, { voiceURI: 'x', lang: 'en-US' });
+    assert.equal(ok, true, 'line still speaks with the default voice');
+    assert.equal(spoken.length, 1);
+    assert.equal(spoken[0].text, 'hello');
+  } finally {
+    delete globalThis.window; delete globalThis.speechSynthesis; delete globalThis.SpeechSynthesisUtterance;
+  }
 });
 
 console.log('\n' + pass + ' passed, ' + fail + ' failed');

@@ -173,11 +173,36 @@ export function makeProject() {
   for (const s of kick) p1.drums.kick[s] = true;
   for (const s of snare) p1.drums.snare[s] = true;
   for (const s of chat) p1.drums.chat[s] = true;
+  // A simple starter melody too: C-major pentatonic notes on the lead,
+  // spread across the bar, all inside the piano roll's visible range.
+  const melody = [[60, 0], [64, 2], [67, 4], [69, 6], [67, 8], [64, 10], [62, 12], [60, 14]];
+  for (const [midi, step] of melody) p1.notes.push({ midi, step, len: 2, inst: 'lead' });
   return {
     version: 1, bpm: 112, swing: 0, root: 60, scale: 'minor',
-    patterns: [p1], song: [p1.id],
+    patterns: [p1], song: [p1.id, p1.id, p1.id, p1.id],
     loopLayers: [], takes: [], ttsLines: [],
   };
+}
+
+/* Fold a midi note into [lo, hi] by octave transposition, so chord tones
+   always land inside the piano roll's visible range (48–72 by default)
+   and every placed note can be seen and removed. */
+export function foldIntoRange(midi, lo = 48, hi = 72) {
+  let m = midi;
+  while (m < lo) m += 12;
+  while (m > hi) m -= 12;
+  return m;
+}
+
+/* Export file names carry the project name, slugified:
+   "Friday Night!" → soundmint-friday-night.wav; unnamed → soundmint-song. */
+export function slugifyName(name) {
+  return String(name == null ? '' : name).toLowerCase().trim()
+    .replace(/[^a-z0-9]+/g, '-').replace(/^-+|-+$/g, '').slice(0, 48).replace(/-+$/, '');
+}
+export function exportFileName(name, ext) {
+  const slug = slugifyName(name);
+  return 'soundmint-' + (slug || 'song') + '.' + ext;
 }
 
 /* ---------------- Saved-projects library ----------------

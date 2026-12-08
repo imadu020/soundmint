@@ -35,6 +35,9 @@ export function saveVoiceProfile(profile) {
 export function loadVoiceProfile() {
   try { const s = localStorage.getItem(LS_VOICE); return s ? JSON.parse(s) : null; } catch (e) { return null; }
 }
+export function clearVoiceProfile() {
+  try { localStorage.removeItem(LS_VOICE); } catch (e) {}
+}
 
 /* ---- IndexedDB blob store (recordings, transformed takes) ---- */
 const DB_NAME = 'soundmint';

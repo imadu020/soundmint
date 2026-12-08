@@ -3,7 +3,7 @@
    localStorage; audio blobs live in IndexedDB. Nothing leaves the device. */
 
 import * as C from './core.js';
-import { Engine, renderSongOffline, Recorder } from './audio.js';
+import { Engine, renderSongOffline, Recorder, takeChain } from './audio.js';
 import * as T from './tts.js';
 import * as V from './voice.js';
 import * as S from './storage.js';
@@ -45,6 +45,33 @@ let voices = [];
 let saveTimer = null;
 
 const curPat = () => project.patterns.find(p => p.id === curPatId) || project.patterns[0];
+
+/* ---------------- Undo (grid edits) ----------------
+   Snapshots of a pattern's drums + notes, taken BEFORE each edit, so
+   Ctrl/Cmd+Z (or the Undo button) can walk back up to 30 steps. */
+const undoStack = [];
+function pushUndo() {
+  const p = curPat();
+  undoStack.push({ patId: p.id, data: JSON.stringify({ drums: p.drums, notes: p.notes }) });
+  if (undoStack.length > 30) undoStack.shift();
+}
+function doUndo() {
+  const snap = undoStack.pop();
+  if (!snap) return;
+  const p = project.patterns.find(x => x.id === snap.patId);
+  if (!p) return;
+  const data = JSON.parse(snap.data);
+  p.drums = data.drums; p.notes = data.notes;
+  if (p.id === curPatId) { renderDrums(); renderRoll(); }
+  save();
+}
+
+/* The name the user gave this project (the "Project name" field), used
+   to name exported files. */
+function projectNameForExport() {
+  const el = $('libName');
+  return el ? el.value : '';
+}
 
 function save() {
   if (sharedMode) { $('saveState').textContent = 'Shared song — view only'; return; }
@@ -167,6 +194,7 @@ function renderDrums() {
       const cell = document.createElement('div');
       cell.className = 'cell' + (s % 4 === 0 ? ' beat' : '') + (p.drums[row][s] ? ' on' : '');
       cell.onclick = () => {
+        pushUndo();
         p.drums[row][s] = !p.drums[row][s];
         cell.classList.toggle('on', p.drums[row][s]);
         if (p.drums[row][s]) engine.previewDrum(row);
@@ -203,6 +231,7 @@ function renderRoll() {
       const cov = cover.get(midi + ',' + s);
       cell.className = 'cell' + (s % 4 === 0 ? ' beat' : '') + (black ? ' black' : '') + (inSc ? ' inscale' : '') + (cov ? (cov.head ? ' note' : ' notecont') : '');
       cell.onclick = () => {
+        pushUndo();
         const existing = p.notes.find(n => midi >= n.midi && midi <= n.midi && s >= n.step && s < n.step + (n.len || 1) && n.midi === midi);
         if (existing) {
           p.notes = p.notes.filter(n => n !== existing);
@@ -233,8 +262,11 @@ function renderChordBtns() {
       const at = Math.max(0, (parseInt($('chordStep').value, 10) || 1) - 1);
       const len = parseInt($('noteLenSelect').value, 10) || 4;
       const inst = $('instSelect').value;
+      pushUndo();
+      // Fold every tone into the roll's visible range (ROLL_BOT..ROLL_TOP)
+      // by octave, so no chord note lands where it cannot be seen/removed.
       for (const m of C.degreeChord(project.root, project.scale, d)) {
-        if (m >= ROLL_BOT - 12 && m <= ROLL_TOP + 12) p.notes.push({ midi: m, step: at, len: Math.min(len, p.len - at), inst });
+        p.notes.push({ midi: C.foldIntoRange(m, ROLL_BOT, ROLL_TOP), step: at, len: Math.min(len, p.len - at), inst });
       }
       save(); renderRoll();
     };
@@ -374,6 +406,9 @@ function renderTakes() {
     ctrls.appendChild(ctrlLabel('Volume', rangeCtrl(t.vol == null ? 0.9 : t.vol, 0, 1, 0.05, v => { t.vol = v; save(); })));
     ctrls.appendChild(ctrlLabel('Pan', rangeCtrl(t.pan || 0, -1, 1, 0.1, v => { t.pan = v; save(); })));
     t.fx = t.fx || { low: 0, mid: 0, high: 0, delay: 0.15, reverb: 0.15 };
+    ctrls.appendChild(ctrlLabel('EQ low (dB)', rangeCtrl(t.fx.low || 0, -12, 12, 1, v => { t.fx.low = v; save(); })));
+    ctrls.appendChild(ctrlLabel('EQ mid (dB)', rangeCtrl(t.fx.mid || 0, -12, 12, 1, v => { t.fx.mid = v; save(); })));
+    ctrls.appendChild(ctrlLabel('EQ high (dB)', rangeCtrl(t.fx.high || 0, -12, 12, 1, v => { t.fx.high = v; save(); })));
     ctrls.appendChild(ctrlLabel('Echo', rangeCtrl(t.fx.delay, 0, 1, 0.05, v => { t.fx.delay = v; save(); })));
     ctrls.appendChild(ctrlLabel('Reverb', rangeCtrl(t.fx.reverb, 0, 1, 0.05, v => { t.fx.reverb = v; save(); })));
     const play = document.createElement('button');
@@ -382,7 +417,11 @@ function renderTakes() {
       const buf = await ensureTakeBuf(t);
       if (!buf) { alert('This take\'s audio is missing from this device.'); return; }
       const ctx = engine.ensure();
-      const src = ctx.createBufferSource(); src.buffer = buf; src.connect(engine.master); src.start();
+      const src = ctx.createBufferSource(); src.buffer = buf;
+      // Preview through the same take chain (volume, EQ, pan, sends) that
+      // song playback and the offline export use, so EQ is audible here.
+      const chainIn = takeChain(ctx, engine.master, engine.sends, { vol: t.vol == null ? 0.9 : t.vol, pan: t.pan || 0, ...(t.fx || {}) });
+      src.connect(chainIn); src.start();
     };
     ctrls.appendChild(play);
     const dl = document.createElement('button');
@@ -477,6 +516,13 @@ function onStep(step, playProj) {
   }
 }
 
+function setPlayState(playing) {
+  const b = $('btnPlay');
+  if (!b) return;
+  b.textContent = playing ? '▶ Playing…' : '▶ Play';
+  b.classList.toggle('playing', !!playing);
+}
+
 async function doPlay() {
   const playProj = buildPlayProject();
   const flat = C.flattenSong(playProj);
@@ -485,16 +531,18 @@ async function doPlay() {
   const fromStep = Math.min((fromBar - 1) * C.STEPS_PER_BAR, flat.totalSteps - 1);
   const assets = await collectAssets(playProj);
   T.stopSpeaking();
-  engine.play({
+  const started = engine.play({
     project: playProj, loopLayers: assets.loopLayers, takeBuffers: assets.takeBuffers,
     fromStep: mode === 'song' ? fromStep : 0, loop: mode === 'pattern',
     onStep: (s) => onStep(s, playProj),
-    onEnd: () => { clearHi(); $('posReadout').textContent = 'Stopped · end of song'; },
+    onEnd: () => { setPlayState(false); clearHi(); $('posReadout').textContent = 'Stopped · end of song'; },
   });
+  setPlayState(!!started);
 }
 
 function doStop() {
   engine.stop(); T.stopSpeaking(); clearHi();
+  setPlayState(false);
   $('posReadout').textContent = 'Stopped';
 }
 
@@ -502,9 +550,13 @@ function doStop() {
 
 const recorder = new Recorder();
 let recording = false, recBackingWasPlaying = false;
+let recTimer = null, recStartedAt = 0;
+
+function stopRecTimer() { if (recTimer) { clearInterval(recTimer); recTimer = null; } }
 
 async function toggleRecord() {
   if (recording) {
+    stopRecTimer();
     const blob = await recorder.stop();
     recording = false;
     $('btnRecord').textContent = '● Record a take'; $('btnRecord').classList.remove('recording');
@@ -529,7 +581,14 @@ async function toggleRecord() {
   }
   recording = true;
   $('btnRecord').textContent = '■ Stop recording'; $('btnRecord').classList.add('recording');
-  $('recStatus').textContent = 'Recording… sing now. Press Stop when you finish.';
+  recStartedAt = Date.now();
+  const showRecTime = () => {
+    const secs = Math.floor((Date.now() - recStartedAt) / 1000);
+    $('recStatus').textContent = 'Recording… ' + secs + ' s — sing now. Press Stop when you finish.';
+  };
+  showRecTime();
+  stopRecTimer();
+  recTimer = setInterval(showRecTime, 250);
   recBackingWasPlaying = false;
   if ($('recBacking').checked) { mode = 'song'; syncModeButtons(); doPlay(); recBackingWasPlaying = true; }
 }
@@ -594,13 +653,24 @@ let vsSourceBlob = null, vsSourceBuf = null, vsResultBuf = null;
 const vsRecorder = new Recorder();
 let vsRecording = false;
 
-function renderVsTakeOptions() {
+const VS_PROFILE_VALUE = '__profile__';
+
+async function renderVsTakeOptions() {
   const sel = $('vsTakeSelect');
+  if (!sel) return;
   const cur = sel.value;
   sel.innerHTML = '<option value="">— pick a take —</option>';
   for (const t of project.takes) {
     const o = document.createElement('option');
     o.value = t.id; o.textContent = t.name;
+    sel.appendChild(o);
+  }
+  // The saved "My Voice" profile recording is a source too, when one exists.
+  let profileBlob = null;
+  try { profileBlob = await S.getBlob('voice-profile-blob'); } catch (e) {}
+  if (profileBlob) {
+    const o = document.createElement('option');
+    o.value = VS_PROFILE_VALUE; o.textContent = 'My Voice profile';
     sel.appendChild(o);
   }
   if (cur) sel.value = cur;
@@ -640,6 +710,27 @@ function renderVsProfileState() {
   $('vsProfileState').textContent = prof
     ? '“My Voice” is saved on this device (effect: ' + esc(prof.presetLabel || prof.preset) + ', saved ' + new Date(prof.createdAt).toLocaleDateString() + '). It never leaves this device.'
     : 'No “My Voice” profile saved yet.';
+  // A Delete action appears only while a profile exists. The button may
+  // come from the page markup or be created here — either way, wire it.
+  let delBtn = $('btnVsDeleteProfile');
+  if (prof && !delBtn) {
+    delBtn = document.createElement('button');
+    delBtn.id = 'btnVsDeleteProfile';
+    delBtn.className = 'btn small'; delBtn.type = 'button';
+    delBtn.textContent = 'Delete “My Voice” profile';
+    $('vsProfileState').after(delBtn);
+  }
+  if (delBtn) {
+    delBtn.hidden = !prof;
+    delBtn.onclick = async () => {
+      if (!confirm('Delete your saved “My Voice” profile recording from this device? This cannot be undone.')) return;
+      try { await S.deleteBlob('voice-profile-blob'); } catch (e) {}
+      S.clearVoiceProfile();
+      renderVsProfileState();
+      renderVsTakeOptions();
+      $('vsStatus').textContent = '“My Voice” profile deleted from this device.';
+    };
+  }
 }
 
 /* ---------------- Export ---------------- */
@@ -664,8 +755,9 @@ async function doExport() {
     const rendered = await renderSongOffline(project, { loopLayers, takeBuffers });
     const chans = [rendered.getChannelData(0), rendered.numberOfChannels > 1 ? rendered.getChannelData(1) : rendered.getChannelData(0)];
     const bytes = C.encodeWav(chans, rendered.sampleRate);
-    downloadBlob(new Blob([bytes], { type: 'audio/wav' }), 'soundmint-song.wav');
-    $('exportStatus').textContent = 'Exported soundmint-song.wav — ' + rendered.duration.toFixed(1) + ' seconds, ' + (bytes.length / 1048576).toFixed(2) + ' MB. (Voice lines are not in the file — see the note above.)';
+    const fileName = C.exportFileName(projectNameForExport(), 'wav');
+    downloadBlob(new Blob([bytes], { type: 'audio/wav' }), fileName);
+    $('exportStatus').textContent = 'Exported ' + fileName + ' — ' + rendered.duration.toFixed(1) + ' seconds, ' + (bytes.length / 1048576).toFixed(2) + ' MB. (Voice lines are not in the file — see the note above.)';
   } catch (e) {
     $('exportStatus').textContent = 'Export failed on this device: ' + e.message + '. Try a shorter song or a desktop browser.';
   }
@@ -677,9 +769,10 @@ async function doExport() {
 function doExportMidi() {
   try {
     const bytes = C.encodeMidi(project);
-    downloadBlob(new Blob([bytes], { type: 'audio/midi' }), 'soundmint-song.mid');
+    const fileName = C.exportFileName(projectNameForExport(), 'mid');
+    downloadBlob(new Blob([bytes], { type: 'audio/midi' }), fileName);
     const flat = C.flattenSong(project);
-    $('shareStatus').textContent = 'Exported soundmint-song.mid — ' + flat.notes.length + ' notes and ' + flat.drumHits.length + ' drum hits at ' + project.bpm + ' BPM, one track per instrument. It opens in any DAW.';
+    $('shareStatus').textContent = 'Exported ' + fileName + ' — ' + flat.notes.length + ' notes and ' + flat.drumHits.length + ' drum hits at ' + project.bpm + ' BPM, one track per instrument. It opens in any DAW.';
   } catch (e) {
     $('shareStatus').textContent = 'MIDI export failed on this device: ' + e.message;
   }
@@ -780,8 +873,13 @@ function init() {
   $('modePattern').onclick = () => { mode = 'pattern'; syncModeButtons(); };
   $('modeSong').onclick = () => { mode = 'song'; syncModeButtons(); };
   const setBpm = (v) => { project.bpm = C.clamp(Math.round(v) || 112, 30, 300); syncTransport(); save(); renderSong(); };
+  // One tempo range everywhere: 30–300, slider and number always in sync.
+  $('bpmRange').min = 30; $('bpmRange').max = 300;
+  $('bpmNum').min = 30; $('bpmNum').max = 300;
   $('bpmRange').oninput = (e) => setBpm(parseFloat(e.target.value));
+  $('bpmNum').oninput = (e) => setBpm(parseFloat(e.target.value));
   $('bpmNum').onchange = (e) => setBpm(parseFloat(e.target.value));
+  syncTransport();
   $('swingRange').oninput = (e) => { project.swing = parseInt(e.target.value, 10) / 100; $('swingVal').textContent = e.target.value + '%'; save(); };
   let taps = [];
   $('btnTap').onclick = () => {
@@ -796,7 +894,15 @@ function init() {
       e.preventDefault();
       if (engine.playing) doStop(); else doPlay();
     }
+    // Ctrl/Cmd+Z undoes the last grid edit — but never while typing.
+    if ((e.ctrlKey || e.metaKey) && !e.shiftKey && (e.key === 'z' || e.key === 'Z')) {
+      const ae = document.activeElement;
+      const typing = ae && (/INPUT|TEXTAREA|SELECT/.test(ae.tagName) || ae.isContentEditable);
+      if (!typing) { e.preventDefault(); doUndo(); }
+    }
   });
+  const undoBtn = $('btnUndo');
+  if (undoBtn) undoBtn.onclick = doUndo;
 
   // Pattern meta.
   $('patName').oninput = (e) => { curPat().name = e.target.value; save(); renderPatTabs(); renderSong(); };
@@ -822,8 +928,16 @@ function init() {
     curPatId = project.patterns[0].id;
     save(); renderPatternAll(); renderSong();
   };
-  $('btnClearDrums').onclick = () => { const p = curPat(); for (const r of C.DRUM_ROWS) p.drums[r].fill(false); save(); renderDrums(); };
-  $('btnClearNotes').onclick = () => { curPat().notes = []; save(); renderRoll(); };
+  $('btnClearDrums').onclick = () => {
+    if (!confirm('Clear all drums in this pattern?')) return;
+    pushUndo();
+    const p = curPat(); for (const r of C.DRUM_ROWS) p.drums[r].fill(false); save(); renderDrums();
+  };
+  $('btnClearNotes').onclick = () => {
+    if (!confirm('Clear the whole melody in this pattern?')) return;
+    pushUndo();
+    curPat().notes = []; save(); renderRoll();
+  };
   $('rootSelect').onchange = (e) => { project.root = parseInt(e.target.value, 10); save(); renderRoll(); };
   $('scaleSelect').onchange = (e) => { project.scale = e.target.value; save(); renderRoll(); };
 
@@ -854,6 +968,15 @@ function init() {
   $('btnVsRecord').onclick = toggleVsRecord;
   $('vsTakeSelect').onchange = async (e) => {
     if (!e.target.value) return;
+    if (e.target.value === VS_PROFILE_VALUE) {
+      const blob = await S.getBlob('voice-profile-blob');
+      if (!blob) { $('vsStatus').textContent = 'Your “My Voice” profile recording is missing from this device.'; return; }
+      await vsSetSource(blob, 'Loaded your “My Voice” profile');
+      // Preselect the effect the profile was saved with.
+      const prof = S.loadVoiceProfile();
+      if (prof && prof.preset && V.VOICE_PRESETS[prof.preset]) $('vsPreset').value = prof.preset;
+      return;
+    }
     const blob = await S.getBlob(e.target.value);
     if (!blob) { $('vsStatus').textContent = 'That take\'s audio is missing from this device.'; return; }
     await vsSetSource(blob, 'Loaded take');
@@ -864,11 +987,20 @@ function init() {
     vsResultBuf = await V.applyVoiceTransform(vsSourceBuf, $('vsPreset').value);
     $('vsStatus').textContent = 'Done. Press ▶ Transformed to hear it.';
   };
-  $('btnVsPlayOrig').onclick = () => playBuffer(vsSourceBuf);
-  $('btnVsPlay').onclick = () => playBuffer(vsResultBuf);
+  $('btnVsPlayOrig').onclick = () => {
+    if (!vsSourceBuf) { $('vsStatus').textContent = 'Record or pick a take first — there is no original recording to play yet.'; return; }
+    playBuffer(vsSourceBuf);
+  };
+  $('btnVsPlay').onclick = () => {
+    if (!vsResultBuf) {
+      $('vsStatus').textContent = vsSourceBuf ? 'Transform the recording first — there is no transformed version to play yet.' : 'Record or pick a take first, then transform it.';
+      return;
+    }
+    playBuffer(vsResultBuf);
+  };
   $('btnVsDownload').onclick = () => {
     if (!vsResultBuf) { $('vsStatus').textContent = 'Transform first, then download.'; return; }
-    downloadBlob(V.bufferToWavBlob(vsResultBuf), 'soundmint-voice.wav');
+    downloadBlob(V.bufferToWavBlob(vsResultBuf), C.exportFileName(projectNameForExport(), 'wav').replace(/\.wav$/, '-voice.wav'));
   };
   $('btnVsSaveTake').onclick = async () => {
     if (!vsResultBuf) { $('vsStatus').textContent = 'Transform first, then save.'; return; }
@@ -887,6 +1019,7 @@ function init() {
     const key = $('vsPreset').value;
     S.saveVoiceProfile({ preset: key, presetLabel: V.VOICE_PRESETS[key].label, createdAt: Date.now() });
     renderVsProfileState();
+    renderVsTakeOptions();
     $('vsStatus').textContent = 'Saved as “My Voice” on this device.';
   };
 

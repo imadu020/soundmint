@@ -62,26 +62,24 @@ await page.click('#btnStop');
 await page.waitForTimeout(250);
 check('transport: no errors during play/stop', errors.length === 0, errors.join(' | '));
 
-/* Render a known song with the app's own engine modules. */
+/* Render the app's real first-run starter project with its own engine.
+   Phase 2 starter truth (core.js makeProject): BPM 112, swing 0, one
+   16-step pattern (starter drums + melody) repeated 4x in the song chain
+   = 64 steps. Expected render length, from the app's own timing math:
+   stepsDuration(64, 112, 0) = 64 x (60/112/4) = 8.571 s, plus the 0.35 s
+   tail renderSongOffline adds = 8.921 s. */
+const EXPECTED_DUR = 64 * (60 / 112 / 4) + 0.35; // 8.921 s
 const proof = await page.evaluate(async () => {
   const C = await import('/assets/js/core.js');
   const A = await import('/assets/js/audio.js');
   const V = await import('/assets/js/voice.js');
-  const proj = C.makeProject();
-  proj.bpm = 120; proj.swing = 0;
-  const pat = proj.patterns[0];
-  pat.notes.push(
-    { midi: 60, step: 0, len: 4, inst: 'lead' },
-    { midi: 64, step: 4, len: 4, inst: 'lead' },
-    { midi: 67, step: 8, len: 8, inst: 'pad' },
-    { midi: 48, step: 0, len: 16, inst: 'bass' },
-  );
-  // Add a real decoded backing loop to the render.
+  const proj = C.makeProject(); // starter project exactly as a first-run visitor gets it
+  // Add a real decoded backing loop spanning the whole 4-bar song.
   const actx = new AudioContext();
   const ab = await (await fetch('/assets/loops/carefree-loop.mp3')).arrayBuffer();
   const loopBuf = await actx.decodeAudioData(ab);
   const rendered = await A.renderSongOffline(proj, {
-    loopLayers: [{ buffer: loopBuf, startBar: 0, bars: 1, vol: 0.35, trimStart: 0, trimEnd: 30 }],
+    loopLayers: [{ buffer: loopBuf, startBar: 0, bars: 4, vol: 0.35, trimStart: 0, trimEnd: 30 }],
     takeBuffers: [],
   });
   let peak = 0;
@@ -107,7 +105,7 @@ const proof = await page.evaluate(async () => {
   return { duration: rendered.duration, sampleRate: rendered.sampleRate, channels: rendered.numberOfChannels, peak, wavB64: btoa(bin), deepRate, deepDur: deep.duration };
 });
 
-check('render: duration ≈ 2.35 s (2 s song + tail)', Math.abs(proof.duration - 2.35) < 0.12, proof.duration.toFixed(3) + ' s');
+check('render: duration ≈ 8.92 s (starter: 64 steps @112 BPM = 8.571 s + 0.35 s tail)', Math.abs(proof.duration - EXPECTED_DUR) < 0.12, proof.duration.toFixed(3) + ' s');
 check('render: 44.1 kHz stereo', proof.sampleRate === 44100 && proof.channels === 2);
 check('render: not silent (peak > 0.15)', proof.peak > 0.15, 'peak ' + proof.peak.toFixed(3));
 check('voice: deep preset lowers a 220 Hz voice', proof.deepRate < 200 && proof.deepRate > 100, proof.deepRate.toFixed(0) + ' Hz, dur ' + proof.deepDur.toFixed(2) + ' s');
@@ -119,7 +117,7 @@ await writeFile(wavPath, Buffer.from(proof.wavB64, 'base64'));
 const probe = JSON.parse(execFileSync('ffprobe', ['-v', 'quiet', '-print_format', 'json', '-show_format', '-show_streams', wavPath]).toString());
 const st = probe.streams[0];
 check('ffprobe: pcm_s16le, 44100 Hz, 2 channels', st.codec_name === 'pcm_s16le' && st.sample_rate === '44100' && st.channels === 2, st.codec_name + ' ' + st.sample_rate + 'Hz ' + st.channels + 'ch');
-check('ffprobe: duration ≈ 2.35 s', Math.abs(parseFloat(probe.format.duration) - 2.35) < 0.12, probe.format.duration + ' s');
+check('ffprobe: duration ≈ 8.92 s', Math.abs(parseFloat(probe.format.duration) - EXPECTED_DUR) < 0.12, probe.format.duration + ' s');
 const { spawnSync } = await import('node:child_process');
 const volRes = spawnSync('ffmpeg', ['-i', wavPath, '-af', 'volumedetect', '-f', 'null', '/dev/null'], { encoding: 'utf8' });
 const mean = /mean_volume:\s*(-?[\d.]+)/.exec(volRes.stderr || '');

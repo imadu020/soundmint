@@ -36,7 +36,11 @@ export function findVoice(voiceURI) {
 export function speakLine(line, voice) {
   if (!ttsSupported() || !line || !line.text) return false;
   const u = new SpeechSynthesisUtterance(line.text);
-  if (voice) { u.voice = voice; u.lang = voice.lang; }
+  if (voice) {
+    // A bad/foreign voice object must never kill the line: some browsers
+    // throw on assigning an unknown voice. Fall back to the default voice.
+    try { u.voice = voice; u.lang = voice.lang; } catch (e) {}
+  }
   u.rate = Math.min(2, Math.max(0.5, line.rate || 1));
   u.pitch = Math.min(2, Math.max(0, line.pitch == null ? 1 : line.pitch));
   speechSynthesis.speak(u);

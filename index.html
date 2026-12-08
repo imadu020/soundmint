@@ -4,7 +4,7 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>SoundMint — Free Online Music Studio & Voice Studio (No Sign-Up)</title>
-<meta name="description" content="SoundMint is a free music studio that runs entirely in your browser: a beat maker with a step sequencer, a piano-roll melody studio, built-in loops, microphone recording, text-to-audio in your device's voices, and a voice studio. Export WAV. No sign-up, nothing is uploaded.">
+<meta name="description" content="SoundMint is a free music studio that runs entirely in your browser: a beat maker with a step sequencer, a piano-roll melody studio, built-in loops, microphone recording, text-to-audio in your device's voices, and a voice studio. Export WAV and MIDI. No sign-up, nothing is uploaded.">
 <link rel="canonical" href="https://soundmint-b7t.pages.dev/">
 <meta name="google-site-verification" content="4cG-Xgdo_r61ClE7yeh8MrbAPYSqcxFUXi9z2Y-alfo">
 <meta name="msvalidate.01" content="1E87C6B7FD19545AFC1FB12AB9DDC39A">
@@ -27,6 +27,8 @@ gtag('config', 'G-TPGWKC2JJ9');
 <link rel="icon" type="image/png" sizes="32x32" href="assets/img/favicon-32.png">
 <link rel="icon" type="image/png" sizes="16x16" href="assets/img/favicon-16.png">
 <link rel="apple-touch-icon" sizes="180x180" href="assets/img/apple-touch-icon.png">
+<link rel="manifest" href="/manifest.webmanifest">
+<meta name="theme-color" content="#C51162">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&display=swap" rel="stylesheet">
@@ -67,13 +69,18 @@ gtag('config', 'G-TPGWKC2JJ9');
     <div class="stat"><b>6</b><span>licensed backing loops</span></div>
     <div class="stat"><b>2</b><span>export formats — WAV and MIDI</span></div>
   </div>
-  <div class="hero-panel" aria-label="Preview of the SoundMint studio">
+  <div class="hero-cta">
+    <a class="btn-light" href="#transport">Start making — open the studio</a>
+  </div>
+  <div class="hero-panel" aria-label="Loop preview player for the Aces High backing loop">
     <div class="panel-head">
-      <span class="panel-play">Play</span>
-      <span class="panel-pos">Bar 1 · 0:00</span>
-      <span class="panel-meta">Aces High — licensed backing loop · 90 seconds · Kevin MacLeod (CC BY 4.0)</span>
+      <button id="heroPlayBtn" class="hero-play" type="button" aria-pressed="false" aria-label="Play the Aces High loop preview"><span class="hp-ico" aria-hidden="true">▶</span><span class="hp-label">Play preview</span></button>
+      <span class="panel-pos" id="heroTime">0:00 / 0:00</span>
+      <span class="panel-meta">Loop preview — Aces High, licensed backing loop · Kevin MacLeod (CC BY 4.0)</span>
     </div>
+    <audio id="heroAudio" src="assets/loops/aces-high-loop.mp3" preload="metadata"></audio>
     <div class="wave">
+      <div class="wave-visual" id="heroWave">
       <svg viewBox="0 0 720 120" role="img" aria-label="Waveform of the Aces High backing loop" fill="#C51162">
           <rect x="2" y="16" width="6" height="88" rx="3"/>
           <rect x="12" y="31" width="6" height="58" rx="3"/>
@@ -148,13 +155,11 @@ gtag('config', 'G-TPGWKC2JJ9');
           <rect x="702" y="13" width="6" height="95" rx="3"/>
           <rect x="712" y="24" width="6" height="73" rx="3"/>
       </svg>
-      <p class="wave-cap">The waveform of “Aces High”, one of the six licensed loops in the studio below — rendered from the loop file itself.</p>
-    </div>
-    <div class="mini-grid" aria-hidden="true">
-        <div class="mini-row"><span class="mlab">Kick</span><span class="mcell on"></span><span class="mcell"></span><span class="mcell"></span><span class="mcell"></span><span class="mcell on"></span><span class="mcell"></span><span class="mcell"></span><span class="mcell"></span><span class="mcell on"></span><span class="mcell"></span><span class="mcell"></span><span class="mcell"></span><span class="mcell on"></span><span class="mcell"></span><span class="mcell"></span><span class="mcell"></span></div>
-        <div class="mini-row"><span class="mlab">Snare</span><span class="mcell"></span><span class="mcell"></span><span class="mcell"></span><span class="mcell"></span><span class="mcell on"></span><span class="mcell"></span><span class="mcell"></span><span class="mcell"></span><span class="mcell"></span><span class="mcell"></span><span class="mcell"></span><span class="mcell"></span><span class="mcell on"></span><span class="mcell"></span><span class="mcell"></span><span class="mcell"></span></div>
-        <div class="mini-row"><span class="mlab">Hat</span><span class="mcell on"></span><span class="mcell"></span><span class="mcell on"></span><span class="mcell"></span><span class="mcell on"></span><span class="mcell"></span><span class="mcell on"></span><span class="mcell"></span><span class="mcell on"></span><span class="mcell"></span><span class="mcell on"></span><span class="mcell"></span><span class="mcell on"></span><span class="mcell"></span><span class="mcell on"></span><span class="mcell"></span></div>
-        <div class="mini-row"><span class="mlab">Melody</span><span class="mcell on"></span><span class="mcell"></span><span class="mcell"></span><span class="mcell on"></span><span class="mcell"></span><span class="mcell"></span><span class="mcell on"></span><span class="mcell"></span><span class="mcell on"></span><span class="mcell"></span><span class="mcell"></span><span class="mcell on"></span><span class="mcell"></span><span class="mcell"></span><span class="mcell on"></span><span class="mcell"></span></div>
+      <div class="wave-fill" id="heroWaveFill" aria-hidden="true"></div>
+      </div>
+      <div class="hero-progress" id="heroProgress" role="progressbar" aria-label="Loop preview progress" aria-valuemin="0" aria-valuemax="100" aria-valuenow="0"><div class="hero-progress-fill" id="heroProgressFill"></div></div>
+      <p class="wave-cap">The waveform of “Aces High”, one of the six licensed loops in the studio below — rendered from the loop file itself. Press Play preview to hear the real loop; the pink fill tracks the actual playback.</p>
+      <p class="hero-status" id="heroStatus" aria-live="polite"></p>
     </div>
   </div>
   </div>
@@ -179,10 +184,11 @@ gtag('config', 'G-TPGWKC2JJ9');
     <div class="group">
       <button id="btnPlay" class="btn primary" type="button">▶ Play</button>
       <button id="btnStop" class="btn" type="button">■ Stop</button>
+      <button id="btnUndo" class="btn" type="button">↶ Undo</button>
       <span class="pos" id="posReadout">Bar 1 · 0:00</span>
     </div>
     <div class="group">
-      <label>Tempo <input type="range" id="bpmRange" min="50" max="200" step="1"><input type="number" id="bpmNum" min="30" max="300"></label>
+      <label>Tempo <input type="range" id="bpmRange" min="30" max="300" step="1"><input type="number" id="bpmNum" min="30" max="300"></label>
       <button id="btnTap" class="btn small" type="button">Tap</button>
     </div>
     <div class="group">
@@ -196,10 +202,11 @@ gtag('config', 'G-TPGWKC2JJ9');
       <label>From bar <input type="number" id="fromBar" min="1" value="1"></label>
     </div>
     <span class="save-state" id="saveState">Saved on this device</span>
+    <p class="transport-hint">Space = play/stop · From-bar and voice lines work in Song mode</p>
   </div>
 
   <!-- PATTERNS: DRUMS + MELODY -->
-  <section class="card accent-card">
+  <section class="card accent-card" data-reveal>
     <p class="eyebrow">01 · Studio</p>
     <h2>Beat &amp; melody studio</h2>
     <div class="pat-tabs" id="patTabs"></div>
@@ -240,7 +247,7 @@ gtag('config', 'G-TPGWKC2JJ9');
   </section>
 
   <!-- SONG -->
-  <section class="card">
+  <section class="card" data-reveal>
     <p class="eyebrow">02 · Song</p>
     <h2>Song — chain patterns into a full track</h2>
     <div id="songChain"></div>
@@ -249,7 +256,7 @@ gtag('config', 'G-TPGWKC2JJ9');
   </section>
 
   <!-- MY PROJECTS -->
-  <section class="card">
+  <section class="card" data-reveal>
     <p class="eyebrow">03 · Library</p>
     <h2>My Projects <span class="tag">saved on this device only</span></h2>
     <p class="hint">The song above auto-saves as you work, so you never lose it. To keep more than one song, save it here under a name — then load it back any time and carry on where you left off: patterns, tempo, swing, key, loops, takes and voice lines all come back with it. Projects are stored in this browser on this device only — nothing is uploaded, there is no account, and clearing your browser data removes them.</p>
@@ -264,20 +271,22 @@ gtag('config', 'G-TPGWKC2JJ9');
 
   <div class="cols">
     <!-- LOOPS -->
-    <section class="card">
+    <section class="card" data-reveal>
       <p class="eyebrow">04 · Loops</p>
       <h2>Backing loops <span class="tag">free to use</span></h2>
       <p class="hint">Licensed 90-second loops by Kevin MacLeod (CC BY 4.0) — credit is in the <a href="LICENCES.md">licences file</a>. Layer one under your beat, trim it, and set where it plays.</p>
+      <p class="hint">Loops play at their recorded tempo; layer one to hear it in your song.</p>
       <div id="loopLib"></div>
       <h3>Loops in this song</h3>
       <div id="loopLayers"><p class="hint">None yet — add one above.</p></div>
     </section>
 
     <!-- RECORD -->
-    <section class="card">
+    <section class="card" data-reveal>
       <p class="eyebrow">05 · Record</p>
       <h2>Record your voice <span class="tag">mic</span></h2>
       <p class="hint">Sing or rap over the beat. Your recording stays on this device — it is never uploaded.</p>
+      <p class="hint">Tip: wear headphones — with speakers on, the backing beat will be heard in your take.</p>
       <div class="row">
         <button id="btnRecord" class="btn primary" type="button">● Record a take</button>
         <label><input type="checkbox" id="recBacking" checked> Play the song while I record</label>
@@ -290,7 +299,7 @@ gtag('config', 'G-TPGWKC2JJ9');
 
   <div class="cols">
     <!-- TEXT TO AUDIO -->
-    <section class="card accent-card">
+    <section class="card accent-card" data-reveal>
       <p class="eyebrow">06 · Voice lines</p>
       <h2>Text-to-Audio <span class="tag">many languages</span></h2>
       <label>Your text
@@ -316,7 +325,7 @@ gtag('config', 'G-TPGWKC2JJ9');
     </section>
 
     <!-- VOICE STUDIO -->
-    <section class="card accent-card">
+    <section class="card accent-card" data-reveal>
       <p class="eyebrow">07 · Effects</p>
       <h2>Voice Studio <span class="tag">your voice, transformed</span></h2>
       <div class="row">
@@ -345,7 +354,7 @@ gtag('config', 'G-TPGWKC2JJ9');
   </div>
 
   <!-- EXPORT -->
-  <section class="card">
+  <section class="card" data-reveal>
     <p class="eyebrow">08 · Export</p>
     <h2>Export your song</h2>
     <p class="hint">Renders your drums, melody, loops and recorded takes into one WAV file, on this device. Long songs on slow phones can take a while — that's the honest trade-off of free, private, on-device rendering. Voice lines (Text-to-Audio) are not included, for the browser reason explained above.</p>
@@ -358,11 +367,12 @@ gtag('config', 'G-TPGWKC2JJ9');
       <button id="btnShareSong" class="btn" type="button">Share this song (link)</button>
     </div>
     <p class="status" id="shareStatus"></p>
+    <p class="hint">Note: the first Export WAV or MIDI click in a session also opens our Sponsored Smartlink in a new tab — your download is never blocked or delayed.</p>
   </section>
 
   <div class="ad-slot" data-slot="in-content"></div></main>
 
-<section class="closing-band">
+<section class="closing-band" data-reveal>
   <div class="closing-inner">
     <p class="eyebrow on-deep">Start now</p>
     <h2>Make a song in your browser, and keep it as a WAV.</h2>
@@ -381,7 +391,7 @@ gtag('config', 'G-TPGWKC2JJ9');
 <section class="sisters">
   <p class="eyebrow">Keep creating</p>
   <h2>Related sites</h2>
-  <div class="sister-grid"><a class="sister-card" style="--sc:#00BFA5" href="https://cutmint.pages.dev"><span class="sister-mark">C</span><span class="sister-body"><strong>CutMint</strong><span>Auto video editor in your browser</span></span><span class="sister-go">Open →</span></a><a class="sister-card" style="--sc:#00C853" href="https://guestmint.pages.dev"><span class="sister-mark">G</span><span class="sister-body"><strong>GuestMint</strong><span>Record podcast guests remotely</span></span><span class="sister-go">Open →</span></a><a class="sister-card" style="--sc:#AA00FF" href="https://creatorsflow-ai.pages.dev"><span class="sister-mark">F</span><span class="sister-body"><strong>CreatorFlow</strong><span>Free tools and guides for YouTube creators</span></span><span class="sister-go">Open →</span></a></div>
+  <div class="sister-grid"><a class="sister-card" data-reveal style="--sc:#00BFA5" href="https://cutmint.pages.dev"><span class="sister-mark">C</span><span class="sister-body"><strong>CutMint</strong><span>Auto video editor in your browser</span></span><span class="sister-go">Open →</span></a><a class="sister-card" data-reveal style="--sc:#00C853" href="https://guestmint.pages.dev"><span class="sister-mark">G</span><span class="sister-body"><strong>GuestMint</strong><span>Record podcast guests remotely</span></span><span class="sister-go">Open →</span></a><a class="sister-card" data-reveal style="--sc:#AA00FF" href="https://creatorsflow-ai.pages.dev"><span class="sister-mark">F</span><span class="sister-body"><strong>CreatorFlow</strong><span>Free tools and guides for YouTube creators</span></span><span class="sister-go">Open →</span></a></div>
 </section>
 
 <div class="ad-slot" data-slot="page-bottom"></div>
@@ -392,6 +402,8 @@ gtag('config', 'G-TPGWKC2JJ9');
 </footer>
 
 <script type="module" src="assets/js/app.js"></script>
+<script src="assets/js/hero.js" defer></script>
+<script src="assets/js/motion.js" defer></script>
 <script src="/assets/js/ads.js" defer></script>
 </body>
 </html>
