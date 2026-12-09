@@ -3,8 +3,8 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<title>SoundMint — Free Online Music Studio & Voice Studio (No Sign-Up)</title>
-<meta name="description" content="SoundMint is a free music studio that runs entirely in your browser: a beat maker with a step sequencer, a piano-roll melody studio, built-in loops, microphone recording, text-to-audio in your device's voices, and a voice studio. Export WAV and MIDI. No sign-up, nothing is uploaded.">
+<title>Free AI Song Maker — Make a Song from Text or Lyrics | SoundMint</title>
+<meta name="description" content="Type a prompt or paste lyrics and get an original instrumental song in your browser. Free, no sign-up. Download WAV & MIDI — edit it in the Studio.">
 <link rel="canonical" href="https://soundmint-b7t.pages.dev/">
 <meta name="google-site-verification" content="4cG-Xgdo_r61ClE7yeh8MrbAPYSqcxFUXi9z2Y-alfo">
 <meta name="msvalidate.01" content="1E87C6B7FD19545AFC1FB12AB9DDC39A">
@@ -17,8 +17,8 @@ gtag('config', 'G-TPGWKC2JJ9');
 </script>
 <meta property="og:type" content="website">
 <meta property="og:site_name" content="SoundMint">
-<meta property="og:title" content="SoundMint — Free Online Music Studio & Voice Studio">
-<meta property="og:description" content="Make beats, melodies and voice lines in your browser. Drum machine, piano roll, loops, recording, text-to-audio and voice effects. Free, no sign-up, files never leave your device.">
+<meta property="og:title" content="SoundMint — Free AI Song Maker (No Sign-Up)">
+<meta property="og:description" content="Type a prompt or paste lyrics and get an original instrumental song, composed in your browser. Free, no sign-up, no credits — download WAV & MIDI and edit every note in the Studio.">
 <meta property="og:url" content="https://soundmint-b7t.pages.dev/">
 <meta property="og:image" content="https://soundmint-b7t.pages.dev/assets/og.png">
 <meta name="twitter:card" content="summary_large_image">
@@ -33,11 +33,9 @@ gtag('config', 'G-TPGWKC2JJ9');
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&display=swap" rel="stylesheet">
 <link rel="stylesheet" href="assets/css/style.css">
+<link rel="stylesheet" href="assets/css/maker.css">
 <script type="application/ld+json">
-{"@context":"https://schema.org","@type":"WebApplication","name":"SoundMint","url":"https://soundmint-b7t.pages.dev/","applicationCategory":"MultimediaApplication","operatingSystem":"Any (web browser)","offers":{"@type":"Offer","price":"0","priceCurrency":"USD"},"description":"Free client-side browser music studio: step-sequencer drum machine, piano-roll instruments, licensed backing loops, microphone recording, text-to-audio with device voices, a voice transformation studio, and WAV export. All processing happens locally on the user's device; nothing is uploaded."}
-</script>
-<script type="application/ld+json">
-{"@context": "https://schema.org", "@graph": [{"@type": "WebSite", "name": "SoundMint", "url": "https://soundmint-b7t.pages.dev/"}, {"@type": "SoftwareApplication", "name": "SoundMint", "url": "https://soundmint-b7t.pages.dev/", "applicationCategory": "MultimediaApplication", "operatingSystem": "Any (web browser)", "offers": {"@type": "Offer", "price": "0", "priceCurrency": "USD"}, "description": "Free client-side browser music studio: step-sequencer drum machine, piano-roll instruments, licensed backing loops, microphone recording, text-to-audio with device voices, a voice transformation studio, and WAV export. All processing happens locally on the user's device; nothing is uploaded."}]}
+{"@context": "https://schema.org", "@graph": [{"@type": "WebSite", "name": "SoundMint", "url": "https://soundmint-b7t.pages.dev/"}, {"@type": "WebApplication", "name": "SoundMint", "url": "https://soundmint-b7t.pages.dev/", "applicationCategory": "MusicApplication", "operatingSystem": "Any (web browser)", "browserRequirements": "Requires JavaScript and Web Audio", "offers": {"@type": "Offer", "price": "0", "priceCurrency": "USD"}, "featureList": "Prompt-to-song instrumental composer, lyrics-to-music composer (melody fitted to your syllables), step sequencer, piano roll, licensed backing loops, microphone recording, text-to-audio voice lines, voice effects studio, WAV export, MIDI export, share-a-song links", "description": "Free AI song maker that runs entirely in your browser: type a prompt or paste lyrics and SoundMint composes an original instrumental song on your device — no sign-up, no credits, nothing uploaded. Download WAV and MIDI, or open the song in the built-in music studio and edit every note."}, {"@type": "FAQPage", "mainEntity": [{"@type": "Question", "name": "Can AI make a song from my lyrics?", "acceptedAnswer": {"@type": "Answer", "text": "SoundMint can compose the music for your lyrics: paste them in, and it builds an original melody, chords and beat fitted to your lines — one melody note for every syllable. What it cannot do is sing them: it is an instrumental composer, not a singer. If you want the words sung, record your own voice over the song in the Studio — that is free too."}}, {"@type": "Question", "name": "Is there a free AI song maker with no sign-up?", "acceptedAnswer": {"@type": "Answer", "text": "Yes — this page. SoundMint needs no account, no email and no credits, because the composer runs on your own device instead of a server. There is no daily limit to ration: make as many songs as you like, and every download (WAV and MIDI) is free."}}, {"@type": "Question", "name": "What can I download?", "acceptedAnswer": {"@type": "Answer", "text": "Every song downloads as a WAV audio file (the exact song in the player) and as a MIDI file (every note of the melody, chords, bass and drums, ready to open in FL Studio, Ableton, GarageBand or any other music app). Both are free, with no watermark and no download cap."}}, {"@type": "Question", "name": "Is my music or my lyrics uploaded anywhere?", "acceptedAnswer": {"@type": "Answer", "text": "No. The words you type and the music made from them never leave your device — composing, playing and exporting all happen in your browser, and your projects are saved only in this browser on this device."}}, {"@type": "Question", "name": "How long can the song be?", "acceptedAnswer": {"@type": "Answer", "text": "You pick: Short, Normal or Long — from about 15 seconds to about a minute, depending on the tempo. Songs made from lyrics follow your words, so more lines make a longer song."}}]}]}
 </script>
 </head>
 <body>
@@ -55,10 +53,148 @@ gtag('config', 'G-TPGWKC2JJ9');
   </nav>
 </header>
 
+<div class="tabs" role="tablist" aria-label="SoundMint — two ways to make music">
+  <button id="tabBtnMake" class="tab-btn on" type="button" role="tab" aria-selected="true" aria-controls="panelMake">Make a Song<span class="tab-sub">describe it — we compose it</span></button>
+  <button id="tabBtnStudio" class="tab-btn" type="button" role="tab" aria-selected="false" aria-controls="panelStudio">Studio<span class="tab-sub">for people who make music</span></button>
+</div>
+
+<div id="panelMake" role="tabpanel" aria-labelledby="tabBtnMake">
+<section class="hero hero-make">
+  <div class="hero-inner">
+  <p class="eyebrow on-deep">SoundMint song maker</p>
+  <h1>Make a Song from Text or Lyrics — <span class="accent">Free, No Sign-Up</span></h1>
+  <p class="sub">Type what you want to hear — or paste your own lyrics — and SoundMint composes an original instrumental song from your words, right here in your browser. No account, no credits, nothing uploaded: the music is made on your device, and it is yours to download.</p>
+  <div class="badges">
+    <span>Free — no credits</span><span>No sign-up</span><span>Nothing is uploaded</span><span>Download WAV &amp; MIDI</span>
+  </div>
+  <div class="hero-panel" aria-label="Make a song">
+    <label class="mk-label" for="mkPrompt">Describe your song</label>
+    <textarea id="mkPrompt" class="mk-prompt" rows="2" placeholder="e.g. a happy birthday song for my sister, upbeat and fun"></textarea>
+    <span class="mk-label" id="mkMoodLabel">Mood <span class="hint">(optional — your words can decide)</span></span>
+    <div class="mk-chips" id="mkMoods" role="group" aria-labelledby="mkMoodLabel">
+      <button type="button" class="chip" data-val="happy" aria-pressed="false">Happy</button>
+      <button type="button" class="chip" data-val="sad" aria-pressed="false">Sad</button>
+      <button type="button" class="chip" data-val="calm" aria-pressed="false">Calm</button>
+      <button type="button" class="chip" data-val="energetic" aria-pressed="false">Energetic</button>
+      <button type="button" class="chip" data-val="romantic" aria-pressed="false">Romantic</button>
+      <button type="button" class="chip" data-val="epic" aria-pressed="false">Epic</button>
+    </div>
+    <span class="mk-label" id="mkGenreLabel">Style <span class="hint">(optional)</span></span>
+    <div class="mk-chips" id="mkGenres" role="group" aria-labelledby="mkGenreLabel">
+      <button type="button" class="chip" data-val="pop" aria-pressed="false">Pop</button>
+      <button type="button" class="chip" data-val="rock" aria-pressed="false">Rock</button>
+      <button type="button" class="chip" data-val="electronic" aria-pressed="false">Electronic</button>
+      <button type="button" class="chip" data-val="hiphop" aria-pressed="false">Hip-hop</button>
+      <button type="button" class="chip" data-val="lofi" aria-pressed="false">Lo-fi</button>
+      <button type="button" class="chip" data-val="jazz" aria-pressed="false">Jazz</button>
+      <button type="button" class="chip" data-val="folk" aria-pressed="false">Folk</button>
+      <button type="button" class="chip" data-val="cinematic" aria-pressed="false">Cinematic</button>
+    </div>
+    <button id="mkLyricsToggle" class="btn mk-toggle" type="button" aria-expanded="false" aria-controls="mkLyricsWrap">Paste your lyrics instead</button>
+    <div id="mkLyricsWrap" hidden>
+      <label class="mk-label" for="mkLyrics">Your lyrics or script</label>
+      <textarea id="mkLyrics" class="mk-lyrics" rows="7" placeholder="[Verse]
+Your first line here
+Your second line here
+
+[Chorus]
+The line everyone remembers"></textarea>
+      <p class="hint">One line per phrase. Label sections with [Verse], [Chorus], [Bridge] if you like — the melody follows your words, one note for every syllable, and lines that repeat get the same melody, like a real chorus. Up to 40 lines.</p>
+    </div>
+    <div class="mk-cols">
+      <div>
+        <span class="mk-label">Feel</span>
+        <div class="mk-seg" id="mkFeel" role="group" aria-label="Tempo feel">
+          <button type="button" data-val="gentle" aria-pressed="false">Gentle</button>
+          <button type="button" data-val="balanced" class="on" aria-pressed="true">Balanced</button>
+          <button type="button" data-val="driving" aria-pressed="false">Driving</button>
+        </div>
+      </div>
+      <div>
+        <span class="mk-label">Length</span>
+        <div class="mk-seg" id="mkLength" role="group" aria-label="Song length">
+          <button type="button" data-val="short" aria-pressed="false">Short</button>
+          <button type="button" data-val="normal" class="on" aria-pressed="true">Normal</button>
+          <button type="button" data-val="long" aria-pressed="false">Long</button>
+        </div>
+      </div>
+    </div>
+    <button id="mkGenerate" class="btn primary big mk-generate" type="button">Make my song</button>
+    <p class="status" id="mkStatus" aria-live="polite"></p>
+    <p class="honest mk-honest"><b>Honest note:</b> SoundMint is an instrumental composer, not a singer — it writes the music (melody, chords, bass and drums) and cannot sing your words back to you. If you want it sung, record your own voice over it in the Studio — that is free too.</p>
+  </div>
+  <div class="mk-examples" id="mkExamples">
+    <span class="ex-label">No words? Tap an example:</span>
+    <button type="button" data-prompt="a happy birthday song for my sister, upbeat and fun">A happy birthday song for my sister</button>
+    <button type="button" data-prompt="calm piano music for studying, slow and soft">Calm music for studying</button>
+    <button type="button" data-prompt="an epic orchestral theme for a hero">An epic hero theme</button>
+    <button type="button" data-prompt="a sad song about rain and goodbye">A sad song about rain</button>
+    <button type="button" data-prompt="energetic music for a morning workout">Energetic workout music</button>
+    <button type="button" data-prompt="a romantic song for our wedding day">A romantic wedding song</button>
+  </div>
+  </div>
+</section>
+
+<section class="mk-result" id="mkResult" hidden aria-label="Your song">
+  <p class="eyebrow">Your song is ready</p>
+  <input id="mkTitle" class="mk-title" type="text" maxlength="60" aria-label="Song title — tap to rename">
+  <audio id="mkAudio" class="mk-audio" controls preload="auto"></audio>
+  <p class="mk-facts" id="mkFacts"></p>
+  <div class="mk-sections" id="mkSections"></div>
+  <div class="mk-actions">
+    <button id="mkDlWav" class="btn primary" type="button">Download WAV</button>
+    <button id="mkDlMidi" class="btn" type="button">Download MIDI</button>
+    <button id="mkVary" class="btn" type="button">Another variation</button>
+    <button id="mkShare" class="btn" type="button">Share (link)</button>
+    <button id="mkSaveLib" class="btn" type="button">Save to My Projects</button>
+    <button id="mkOpenStudio" class="btn" type="button">Open in Studio — change any note</button>
+  </div>
+  <p class="status" id="mkResultStatus" aria-live="polite"></p>
+  <p class="hint">Opening in the Studio first saves your current studio work to My Projects, so nothing is lost. The WAV is exactly the song in the player above — it is rendered once, and the same file plays and downloads. Note: the first song download in a session also opens our Sponsored Smartlink in a new tab — your download is never blocked or delayed.</p>
+  <div class="mk-lyrics-view" id="mkLyricsView" hidden></div>
+</section>
+
+<div class="mk-steps">
+  <div class="mk-step"><b><span class="n">1</span> Describe or paste</b><p>Write a sentence about the song you want — or paste lyrics, a poem, even a script you got from an AI chat. Pick a mood and style if you like; the words alone are enough.</p></div>
+  <div class="mk-step"><b><span class="n">2</span> Press “Make my song”</b><p>The composer picks chords, writes a melody, adds bass and drums, and arranges it into verses and a chorus — on your device, in seconds. Nothing is uploaded.</p></div>
+  <div class="mk-step"><b><span class="n">3</span> Play, download, make it yours</b><p>Download the WAV or the MIDI, share it with a link, or open it in the Studio and change any note, add your own voice, and export again. Free, every time.</p></div>
+</div>
+
+<section class="card mk-faq">
+  <h2>Questions, answered plainly</h2>
+  <details>
+    <summary>Can AI make a song from my lyrics?</summary>
+    <p>SoundMint can compose the music for your lyrics: paste them in, and it builds an original melody, chords and beat fitted to your lines — one melody note for every syllable. What it cannot do is sing them: it is an instrumental composer, not a singer. If you want the words sung, record your own voice over the song in the Studio — that is free too.</p>
+  </details>
+  <details>
+    <summary>Is there a free AI song maker with no sign-up?</summary>
+    <p>Yes — this page. SoundMint needs no account, no email and no credits, because the composer runs on your own device instead of a server. There is no daily limit to ration: make as many songs as you like, and every download (WAV and MIDI) is free.</p>
+  </details>
+  <details>
+    <summary>What can I download?</summary>
+    <p>Every song downloads as a WAV audio file (the exact song in the player) and as a MIDI file (every note of the melody, chords, bass and drums, ready to open in FL Studio, Ableton, GarageBand or any other music app). Both are free, with no watermark and no download cap.</p>
+  </details>
+  <details>
+    <summary>Is my music or my lyrics uploaded anywhere?</summary>
+    <p>No. The words you type and the music made from them never leave your device — composing, playing and exporting all happen in your browser, and your projects are saved only in this browser on this device.</p>
+  </details>
+  <details>
+    <summary>How long can the song be?</summary>
+    <p>You pick: Short, Normal or Long — from about 15 seconds to about a minute, depending on the tempo. Songs made from lyrics follow your words, so more lines make a longer song.</p>
+  </details>
+  <details>
+    <summary>Can I use the song I make?</summary>
+    <p>The words are yours and the music is composed fresh on your device from them — the WAV and MIDI files are yours to download and keep. Rules about AI-assisted works differ from place to place, so if you plan a commercial release, check your local rules first. SoundMint adds no watermark and keeps no copy.</p>
+  </details>
+  <p class="hint">Want the craft behind it? Read the guides: <a href="guides/lyrics-to-song/">how to turn lyrics into a song</a> · <a href="guides/poem-to-song/">how to turn a poem into a song</a> · <a href="guides/text-to-song/">how to make a song from text</a>. Prefer full control? The <a href="#studio">Studio</a> is the same music, note by note — and the <a href="studio/">Studio page</a> explains everything it does.</p>
+</section>
+</div>
+
+<div id="panelStudio" role="tabpanel" aria-labelledby="tabBtnStudio" hidden>
 <section class="hero">
   <div class="hero-inner">
   <p class="eyebrow on-deep">SoundMint studio</p>
-  <h1>Make a song in your browser — <span class="accent">beats, melodies and your voice</span>, exported as WAV.</h1>
+  <h2>The Studio — <span class="accent">beats, melodies and your voice</span>, exported as WAV.</h2>
   <p class="sub">Build a drum beat, write a melody on the piano roll, layer licensed loops, record your voice over it, add spoken lines in many languages, and export a WAV. It's free, there's no sign-up, and nothing is uploaded — everything runs on your device, your work auto-saves as you go, and you can keep a whole library of your own projects below.</p>
   <div class="badges">
     <span>Free</span><span>No sign-up</span><span>Nothing is uploaded</span><span>Works offline after load</span>
@@ -70,7 +206,7 @@ gtag('config', 'G-TPGWKC2JJ9');
     <div class="stat"><b>2</b><span>export formats — WAV and MIDI</span></div>
   </div>
   <div class="hero-cta">
-    <a class="btn-light" href="#transport">Start making — open the studio</a>
+    <a class="btn-light" href="#transport">Start making — go to the controls</a>
   </div>
   <div class="hero-panel" aria-label="Loop preview player for the Aces High backing loop">
     <div class="panel-head">
@@ -168,6 +304,24 @@ gtag('config', 'G-TPGWKC2JJ9');
 <div class="ad-slot leader-slot" data-slot="page-top"></div>
 
 <main>
+  <!-- START HERE — the guided path for first-time studio users -->
+  <section class="card start-here" data-reveal>
+    <p class="eyebrow">New here? Start here</p>
+    <h2>The Studio in three steps</h2>
+    <ol>
+      <li><b>Pick a starter below</b> — a ready-made song in a style you like (or an empty project).</li>
+      <li><b>Press Play</b> in the pink control bar and just listen once.</li>
+      <li><b>Change one thing</b> — tap any drum cell or piano-roll square, then press Play again. That is the whole secret; everything else is more of the same.</li>
+    </ol>
+    <p class="hint">Loading a starter first saves whatever you are working on now to My Projects (below) as an auto-backup, so you cannot lose work by exploring. Songs you made on the “Make a Song” tab open here too — use “Open in Studio” there, or find them in My Projects.</p>
+    <div class="tpl-row">
+      <button id="tplPop" class="btn primary" type="button">Pop starter</button>
+      <button id="tplRock" class="btn" type="button">Rock starter</button>
+      <button id="tplChill" class="btn" type="button">Chill starter</button>
+      <button id="tplEmpty" class="btn" type="button">Empty project</button>
+    </div>
+  </section>
+
   <!-- SHARED SONG BANNER (only shown when a #s= share link was opened) -->
   <section class="card share-banner" id="shareBanner" hidden>
     <h2>A song was shared with you</h2>
@@ -367,10 +521,11 @@ gtag('config', 'G-TPGWKC2JJ9');
       <button id="btnShareSong" class="btn" type="button">Share this song (link)</button>
     </div>
     <p class="status" id="shareStatus"></p>
-    <p class="hint">Note: the first Export WAV or MIDI click in a session also opens our Sponsored Smartlink in a new tab — your download is never blocked or delayed.</p>
+    <p class="hint">Note: the first song download in a session (Export WAV or MIDI here, or Download WAV/MIDI on the Make a Song tab) also opens our Sponsored Smartlink in a new tab — your download is never blocked or delayed.</p>
   </section>
 
   <div class="ad-slot" data-slot="in-content"></div></main>
+</div>
 
 <section class="closing-band" data-reveal>
   <div class="closing-inner">
@@ -402,6 +557,7 @@ gtag('config', 'G-TPGWKC2JJ9');
 </footer>
 
 <script type="module" src="assets/js/app.js"></script>
+<script type="module" src="assets/js/maker.js"></script>
 <script src="assets/js/hero.js" defer></script>
 <script src="assets/js/motion.js" defer></script>
 <script src="/assets/js/ads.js" defer></script>

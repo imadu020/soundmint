@@ -43,7 +43,9 @@ page.on('console', m => { if (m.type() === 'error') errors.push('console: ' + m.
 let pass = 0, fail = 0;
 const check = (name, ok, extra = '') => { console.log((ok ? '  ok  ' : 'FAIL  ') + name + (extra ? ' — ' + extra : '')); ok ? pass++ : fail++; };
 
-await page.goto('http://127.0.0.1:8977/', { waitUntil: 'networkidle' });
+/* The Studio now lives behind the Studio tab; /#studio boots straight
+   into it (maker.js hash routing), which is what this proof exercises. */
+await page.goto('http://127.0.0.1:8977/#studio', { waitUntil: 'networkidle' });
 await page.waitForTimeout(600);
 
 check('boot: drum grid rendered', await page.locator('#drumGrid > div').count() > 100);

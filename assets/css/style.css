@@ -232,3 +232,23 @@ html{scroll-padding-top:76px}
 /* share-a-song: banner + read-only shared view */
 .share-banner{border:2px solid #C51162;background:#fff5f9}
 body.shared-view #btnNew{display:none}
+
+/* SEO guide + studio landing pages (Dec 2026): badges on light heroes, FAQ,
+   lyric sheets, section tables, prompt cards, honest-note box, CTA rows */
+.page-badges{display:flex;gap:8px;flex-wrap:wrap;margin:var(--s3) 0 0}
+.page-badges span{background:var(--tint-2);border:1px solid var(--line);color:var(--brand-ink);font-weight:600;border-radius:var(--r-pill);padding:5px 12px;font-size:13px}
+.page a.btn{text-decoration:none}
+.cta-row{display:flex;gap:14px;flex-wrap:wrap;align-items:center;margin:var(--s3) 0}
+.faq-item{border-top:1px solid var(--line);padding:6px 0 2px}
+.faq-item h3{margin:14px 0 4px;font-size:17px}
+.faq-item p{margin:0 0 12px}
+.lyric-sheet{background:#fff;border:1px solid var(--line);border-radius:var(--r-m);box-shadow:var(--sh-1);padding:var(--s3);font-family:inherit;font-size:16px;line-height:1.65;white-space:pre-wrap;overflow-x:auto}
+.guide-table{width:100%;border-collapse:collapse;background:#fff;border:1px solid var(--line);border-radius:var(--r-m);overflow:hidden;box-shadow:var(--sh-1);font-size:16px}
+.guide-table th,.guide-table td{padding:10px 14px;text-align:left;vertical-align:top;border-bottom:1px solid var(--line);line-height:1.55}
+.guide-table thead th{background:var(--tint-1);color:var(--brand-ink)}
+.guide-table tbody tr:last-child td{border-bottom:0}
+.guide-note{background:var(--tint-1);border:1px solid var(--line);border-left:4px solid var(--brand);border-radius:var(--r-m);padding:var(--s2) var(--s3)}
+.guide-note p{margin:0}
+.prompt-card{background:#fff;border:1px solid var(--line);border-radius:var(--r-m);box-shadow:var(--sh-1);padding:var(--s2) var(--s3);margin-bottom:12px}
+.prompt-card .prompt-text{font-weight:700;font-size:17px;margin:0 0 6px}
+.prompt-card p{margin:0}

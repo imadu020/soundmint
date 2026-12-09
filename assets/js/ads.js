@@ -49,8 +49,10 @@ window.ADS_CONFIG = {
     /* Export WAV and Export MIDI are both genuine downloads: the same
        once-per-session Smartlink open applies to either, and whichever
        is clicked first uses up the one open. Neither download is ever
-       prevented, blocked or delayed. */
-    ["btnExportWav", "btnExportMidi"].forEach(function (id) {
+       prevented, blocked or delayed. The Make-a-Song tab's Download WAV /
+       Download MIDI buttons (mkDlWav / mkDlMidi) are genuine downloads of
+       the same kind, so they share the same single once-per-session open. */
+    ["btnExportWav", "btnExportMidi", "mkDlWav", "mkDlMidi"].forEach(function (id) {
       var btn = document.getElementById(id);
       if (!btn) return;
       btn.addEventListener("click", function () {
