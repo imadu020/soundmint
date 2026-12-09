@@ -242,8 +242,10 @@ function drumTemplate(genre, sectionType) {
   }
 }
 
-/* Apply a per-bar drum template to a pattern, scaled by section type. */
-function applyDrums(pat, genre, sectionType, mood, energy, bars) {
+/* The per-bar drum template for a section, after intro/outro thinning
+   and the chorus lift. Computed once per pattern so the accompaniment
+   can follow the same kick pattern the drums will play. */
+function sectionDrumTemplate(genre, sectionType, mood, energy) {
   const base = drumTemplate(genre, sectionType);
   let tpl = base;
   if (sectionType === 'intro' || sectionType === 'outro') {
@@ -256,6 +258,11 @@ function applyDrums(pat, genre, sectionType, mood, energy, bars) {
       tpl = { ...tpl, kick: [...kick].sort((a, b) => a - b) };
     }
   }
+  return tpl;
+}
+
+/* Apply a per-bar drum template to a pattern. */
+function applyDrums(pat, tpl, bars) {
   for (let bar = 0; bar < bars; bar++) {
     for (const [row, steps] of Object.entries(tpl)) {
       for (const s of steps) pat.drums[row][bar * 16 + s] = true;
@@ -263,13 +270,23 @@ function applyDrums(pat, genre, sectionType, mood, energy, bars) {
   }
 }
 
-/* Pad chord tones + bass for one bar of a pattern. */
+/* Pad chord tones + bass for one bar of a pattern.
+   Real-arrangement touches, all deterministic:
+   - jazz and lo-fi chords gain their 7th, cinematic chords an added 9th
+     (both are scale tones of the degree chord, folded into pad range);
+   - the bass plays the chord root ON the kick drum's own steps — the
+     oldest lock-in trick in recorded music — with the last note of the
+     bar sometimes stepping to the chord's fifth, like a bassist walking
+     into the next bar. Calm/sad songs keep long half-bar roots. */
 function applyAccompaniment(pat, bar, degree, ctx) {
-  const { root, scale, mood } = ctx;
+  const { root, scale, mood, genre, kickSteps, rng } = ctx;
   const chord = C.degreeChord(root, scale, degree);
   const padInst = (mood === 'calm' || mood === 'sad') ? 'softpad' : 'pad';
   const seen = new Set();
-  for (const tone of chord) {
+  const padTones = [...chord];
+  if (genre === 'jazz' || genre === 'lofi') padTones.push(C.degreeChord(root, scale, degree + 6)[0]);
+  else if (genre === 'cinematic') padTones.push(C.degreeChord(root, scale, degree + 8)[0]);
+  for (const tone of padTones) {
     const m = C.foldIntoRange(tone, 52, 67);
     if (seen.has(m)) continue;
     seen.add(m);
@@ -279,10 +296,36 @@ function applyAccompaniment(pat, bar, degree, ctx) {
   if (mood === 'calm' || mood === 'sad') {
     pat.notes.push({ midi: bassMidi, step: bar * 16, len: 8, inst: 'bass' });
     pat.notes.push({ midi: bassMidi, step: bar * 16 + 8, len: 8, inst: 'bass' });
-  } else {
-    for (const s of [0, 4, 8, 12]) pat.notes.push({ midi: bassMidi, step: bar * 16 + s, len: 3, inst: 'bass' });
+    return;
   }
+  const kicks = (kickSteps && kickSteps.length ? [...kickSteps] : [0, 4, 8, 12]).sort((a, b) => a - b);
+  const fifthMidi = foldSafe(chord[2], 48, 57);
+  kicks.forEach((s, i) => {
+    const next = i + 1 < kicks.length ? kicks[i + 1] : 16;
+    const isLast = i === kicks.length - 1;
+    const walk = isLast && kicks.length > 1 && rng && rng() < 0.35;
+    pat.notes.push({
+      midi: walk ? fifthMidi : bassMidi,
+      step: bar * 16 + s, len: Math.max(2, Math.min(4, next - s)), inst: 'bass',
+    });
+  });
 }
+
+/* Arpeggiated chord tones — the quiet second voice that answers the
+   melody in real arrangements. Plucked, off the beat, cycling the chord
+   tones. Only where the melody itself is not the pluck (folk/lo-fi
+   melodies already carry that texture). */
+function applyArpeggio(pat, bar, degree, ctx, steps) {
+  const { root, scale } = ctx;
+  const chord = C.degreeChord(root, scale, degree);
+  const tones = chord.map(t => C.foldIntoRange(t, 55, 70));
+  const cycle = [0, 1, 2, 1];
+  steps.forEach((s, i) => {
+    pat.notes.push({ midi: tones[cycle[i % cycle.length]], step: bar * 16 + s, len: 2, inst: 'pluck' });
+  });
+}
+
+const ARP_GENRES = ['pop', 'rock', 'electronic', 'hiphop', 'cinematic', 'jazz'];
 
 function melodyInstFor(genre, mood) {
   if (genre === 'electronic') return 'chip';
@@ -414,8 +457,15 @@ export function composeSong(opts = {}) {
   const buildInstrumentalPattern = (name, bars, sectionType, withMelody = true) => {
     const pat = newPattern(name, bars);
     const p = progFor(sectionType);
-    for (let bar = 0; bar < bars; bar++) applyAccompaniment(pat, bar, p[bar % 4], { root, scale, mood });
-    applyDrums(pat, genre, sectionType, mood, energy, bars);
+    const tpl = sectionDrumTemplate(genre, sectionType, mood, energy);
+    const arp = withMelody && ARP_GENRES.includes(genre) &&
+      (sectionType === 'verse' || sectionType === 'chorus') && melodyInstFor(genre, mood) !== 'pluck';
+    for (let bar = 0; bar < bars; bar++) {
+      const degree = p[bar % 4];
+      applyAccompaniment(pat, bar, degree, { root, scale, mood, genre, kickSteps: tpl.kick || [], rng });
+      if (arp) applyArpeggio(pat, bar, degree, { root, scale }, [2, 6, 10, 14]);
+    }
+    applyDrums(pat, tpl, bars);
     if (withMelody) genInstrumentalMelody(pat, bars, sectionType);
     pat.notes.sort((a, b) => a.step - b.step || a.midi - b.midi);
     return pat;
@@ -511,8 +561,12 @@ export function composeSong(opts = {}) {
         const patName = gi === 0 ? sec.label : sec.label + ' ' + (gi + 1);
         const pat = newPattern(patName, size);
         const p = progFor(sec.type);
+        const tpl = sectionDrumTemplate(genre, sec.type, mood, energy);
+        const arp = sec.type === 'chorus' && ARP_GENRES.includes(genre);
         for (let b = 0; b < size; b++) {
-          applyAccompaniment(pat, b, p[(barCursor + b) % 4], { root, scale, mood });
+          const degree = p[(barCursor + b) % 4];
+          applyAccompaniment(pat, b, degree, { root, scale, mood, genre, kickSteps: tpl.kick || [], rng });
+          if (arp) applyArpeggio(pat, b, degree, { root, scale }, [4, 12]);
           const chunk = bars[barCursor + b].pitches;
           const n = chunk.length;
           for (let i = 0; i < n; i++) {
@@ -521,7 +575,7 @@ export function composeSong(opts = {}) {
             pat.notes.push({ midi: chunk[i], step: b * 16 + onset, len: Math.min(next - onset, 4), inst: 'lead' });
           }
         }
-        applyDrums(pat, genre, sec.type, mood, energy, size);
+        applyDrums(pat, tpl, size);
         pat.notes.sort((a, b2) => a.step - b2.step || a.midi - b2.midi);
         song.push(pat.id);
         barCursor += size;

@@ -566,6 +566,82 @@ export function encodeWav(channels, sampleRate) {
   return new Uint8Array(buf);
 }
 
+/* ---------------- Loudness (BS.1770-style K-weighting) ----------------
+   Integrated loudness of a rendered song, so exports can be normalised
+   to a sane, consistent level (-14 LUFS, the streaming norm) instead of
+   whatever level the mix happened to land at. The K-weighting uses the
+   standard two stages — a +4 dB high shelf at ~1.7 kHz and a 38 Hz
+   high-pass — with RBJ biquad coefficients; this is the well-known
+   approximation of the BS.1770 filters, accurate to a few tenths of a
+   LU for music. No gating: songs here are short and uniformly dense. */
+
+function kWeightFilters(sampleRate) {
+  const shelf = (() => {
+    const A = Math.pow(10, 4 / 40), f = 1681.97, Q = 0.707175;
+    const w = 2 * Math.PI * f / sampleRate, cos = Math.cos(w), alpha = Math.sin(w) / (2 * Q);
+    const sA = 2 * Math.sqrt(A) * alpha;
+    return {
+      b0: A * ((A + 1) + (A - 1) * cos + sA), b1: -2 * A * ((A - 1) + (A + 1) * cos),
+      b2: A * ((A + 1) + (A - 1) * cos - sA),
+      a0: (A + 1) - (A - 1) * cos + sA, a1: 2 * ((A - 1) - (A + 1) * cos), a2: (A + 1) - (A - 1) * cos - sA,
+    };
+  })();
+  const hp = (() => {
+    const f = 38.135, Q = 0.5003;
+    const w = 2 * Math.PI * f / sampleRate, cos = Math.cos(w), alpha = Math.sin(w) / (2 * Q);
+    return {
+      b0: (1 + cos) / 2, b1: -(1 + cos), b2: (1 + cos) / 2,
+      a0: 1 + alpha, a1: -2 * cos, a2: 1 - alpha,
+    };
+  })();
+  return [shelf, hp];
+}
+
+function runBiquad(samples, co) {
+  const out = new Float64Array(samples.length);
+  let x1 = 0, x2 = 0, y1 = 0, y2 = 0;
+  const b0 = co.b0 / co.a0, b1 = co.b1 / co.a0, b2 = co.b2 / co.a0, a1 = co.a1 / co.a0, a2 = co.a2 / co.a0;
+  for (let i = 0; i < samples.length; i++) {
+    const x = samples[i];
+    const y = b0 * x + b1 * x1 + b2 * x2 - a1 * y1 - a2 * y2;
+    out[i] = y;
+    x2 = x1; x1 = x; y2 = y1; y1 = y;
+  }
+  return out;
+}
+
+/* Integrated loudness in LUFS of 1..2 channel Float32Arrays.
+   Returns -Infinity for silence or empty input. */
+export function measureLoudness(channels, sampleRate) {
+  const [shelf, hp] = kWeightFilters(sampleRate);
+  let z = 0, n = 0;
+  for (const ch of channels) {
+    if (!ch || !ch.length) continue;
+    const y = runBiquad(runBiquad(ch, shelf), hp);
+    let sum = 0;
+    for (let i = 0; i < y.length; i++) sum += y[i] * y[i];
+    z += sum / y.length;
+    n = y.length;
+  }
+  if (!n || z <= 0) return -Infinity;
+  return -0.691 + 10 * Math.log10(z);
+}
+
+/* Linear gain that brings the channels to targetLufs without letting
+   the peak exceed peakCeiling. Returns 1 for silence. */
+export function loudnessGain(channels, sampleRate, targetLufs = -14, peakCeiling = 0.89) {
+  const lufs = measureLoudness(channels, sampleRate);
+  if (!isFinite(lufs)) return 1;
+  let peak = 0;
+  for (const ch of channels) {
+    const s = pcmStats(ch);
+    if (s.peak > peak) peak = s.peak;
+  }
+  let gain = Math.pow(10, (targetLufs - lufs) / 20);
+  if (peak > 0) gain = Math.min(gain, peakCeiling / peak);
+  return gain;
+}
+
 /* Peak + RMS of a PCM array (for meters and honest level readouts). */
 export function pcmStats(samples) {
   let peak = 0, sum = 0;

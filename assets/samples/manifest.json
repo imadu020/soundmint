@@ -1,0 +1,814 @@
+{
+ "version": 1,
+ "source": "FluidR3_GM (Frank Wen, MIT)",
+ "instruments": {
+  "piano": {
+   "program": 0,
+   "stereo": true,
+   "notes": [
+    {
+     "midi": 33,
+     "vel": 62,
+     "file": "piano/piano-33-v62.ogg",
+     "duration": 4.2,
+     "peak": 0.0887
+    },
+    {
+     "midi": 33,
+     "vel": 104,
+     "file": "piano/piano-33-v104.ogg",
+     "duration": 4.2,
+     "peak": 0.2567
+    },
+    {
+     "midi": 36,
+     "vel": 62,
+     "file": "piano/piano-36-v62.ogg",
+     "duration": 4.2,
+     "peak": 0.0825
+    },
+    {
+     "midi": 36,
+     "vel": 104,
+     "file": "piano/piano-36-v104.ogg",
+     "duration": 4.2,
+     "peak": 0.2499
+    },
+    {
+     "midi": 39,
+     "vel": 62,
+     "file": "piano/piano-39-v62.ogg",
+     "duration": 4.2,
+     "peak": 0.0863
+    },
+    {
+     "midi": 39,
+     "vel": 104,
+     "file": "piano/piano-39-v104.ogg",
+     "duration": 4.2,
+     "peak": 0.2444
+    },
+    {
+     "midi": 42,
+     "vel": 62,
+     "file": "piano/piano-42-v62.ogg",
+     "duration": 4.2,
+     "peak": 0.0847
+    },
+    {
+     "midi": 42,
+     "vel": 104,
+     "file": "piano/piano-42-v104.ogg",
+     "duration": 4.2,
+     "peak": 0.249
+    },
+    {
+     "midi": 45,
+     "vel": 62,
+     "file": "piano/piano-45-v62.ogg",
+     "duration": 4.2,
+     "peak": 0.0892
+    },
+    {
+     "midi": 45,
+     "vel": 104,
+     "file": "piano/piano-45-v104.ogg",
+     "duration": 4.2,
+     "peak": 0.2513
+    },
+    {
+     "midi": 48,
+     "vel": 62,
+     "file": "piano/piano-48-v62.ogg",
+     "duration": 4.2,
+     "peak": 0.0849
+    },
+    {
+     "midi": 48,
+     "vel": 104,
+     "file": "piano/piano-48-v104.ogg",
+     "duration": 4.2,
+     "peak": 0.2407
+    },
+    {
+     "midi": 51,
+     "vel": 62,
+     "file": "piano/piano-51-v62.ogg",
+     "duration": 4.2,
+     "peak": 0.0885
+    },
+    {
+     "midi": 51,
+     "vel": 104,
+     "file": "piano/piano-51-v104.ogg",
+     "duration": 4.2,
+     "peak": 0.2488
+    },
+    {
+     "midi": 54,
+     "vel": 62,
+     "file": "piano/piano-54-v62.ogg",
+     "duration": 4.2,
+     "peak": 0.0873
+    },
+    {
+     "midi": 54,
+     "vel": 104,
+     "file": "piano/piano-54-v104.ogg",
+     "duration": 4.2,
+     "peak": 0.2518
+    },
+    {
+     "midi": 57,
+     "vel": 62,
+     "file": "piano/piano-57-v62.ogg",
+     "duration": 4.2,
+     "peak": 0.0792
+    },
+    {
+     "midi": 57,
+     "vel": 104,
+     "file": "piano/piano-57-v104.ogg",
+     "duration": 4.2,
+     "peak": 0.2228
+    },
+    {
+     "midi": 60,
+     "vel": 62,
+     "file": "piano/piano-60-v62.ogg",
+     "duration": 4.2,
+     "peak": 0.0876
+    },
+    {
+     "midi": 60,
+     "vel": 104,
+     "file": "piano/piano-60-v104.ogg",
+     "duration": 4.2,
+     "peak": 0.2482
+    },
+    {
+     "midi": 63,
+     "vel": 62,
+     "file": "piano/piano-63-v62.ogg",
+     "duration": 4.2,
+     "peak": 0.0856
+    },
+    {
+     "midi": 63,
+     "vel": 104,
+     "file": "piano/piano-63-v104.ogg",
+     "duration": 4.2,
+     "peak": 0.2449
+    },
+    {
+     "midi": 66,
+     "vel": 62,
+     "file": "piano/piano-66-v62.ogg",
+     "duration": 4.2,
+     "peak": 0.0861
+    },
+    {
+     "midi": 66,
+     "vel": 104,
+     "file": "piano/piano-66-v104.ogg",
+     "duration": 4.2,
+     "peak": 0.2434
+    },
+    {
+     "midi": 69,
+     "vel": 62,
+     "file": "piano/piano-69-v62.ogg",
+     "duration": 4.2,
+     "peak": 0.0817
+    },
+    {
+     "midi": 69,
+     "vel": 104,
+     "file": "piano/piano-69-v104.ogg",
+     "duration": 4.2,
+     "peak": 0.2338
+    },
+    {
+     "midi": 72,
+     "vel": 62,
+     "file": "piano/piano-72-v62.ogg",
+     "duration": 4.2,
+     "peak": 0.0876
+    },
+    {
+     "midi": 72,
+     "vel": 104,
+     "file": "piano/piano-72-v104.ogg",
+     "duration": 4.2,
+     "peak": 0.2467
+    },
+    {
+     "midi": 75,
+     "vel": 62,
+     "file": "piano/piano-75-v62.ogg",
+     "duration": 4.2,
+     "peak": 0.0856
+    },
+    {
+     "midi": 75,
+     "vel": 104,
+     "file": "piano/piano-75-v104.ogg",
+     "duration": 4.2,
+     "peak": 0.2446
+    },
+    {
+     "midi": 78,
+     "vel": 62,
+     "file": "piano/piano-78-v62.ogg",
+     "duration": 4.2,
+     "peak": 0.0852
+    },
+    {
+     "midi": 78,
+     "vel": 104,
+     "file": "piano/piano-78-v104.ogg",
+     "duration": 4.2,
+     "peak": 0.2419
+    },
+    {
+     "midi": 81,
+     "vel": 62,
+     "file": "piano/piano-81-v62.ogg",
+     "duration": 4.2,
+     "peak": 0.077
+    },
+    {
+     "midi": 81,
+     "vel": 104,
+     "file": "piano/piano-81-v104.ogg",
+     "duration": 4.2,
+     "peak": 0.2131
+    },
+    {
+     "midi": 84,
+     "vel": 62,
+     "file": "piano/piano-84-v62.ogg",
+     "duration": 4.2,
+     "peak": 0.0681
+    },
+    {
+     "midi": 84,
+     "vel": 104,
+     "file": "piano/piano-84-v104.ogg",
+     "duration": 4.2,
+     "peak": 0.2031
+    }
+   ]
+  },
+  "guitar": {
+   "program": 25,
+   "stereo": false,
+   "notes": [
+    {
+     "midi": 40,
+     "vel": 62,
+     "file": "guitar/guitar-40-v62.ogg",
+     "duration": 3.4,
+     "peak": 0.1661
+    },
+    {
+     "midi": 40,
+     "vel": 104,
+     "file": "guitar/guitar-40-v104.ogg",
+     "duration": 3.4,
+     "peak": 0.4653
+    },
+    {
+     "midi": 43,
+     "vel": 62,
+     "file": "guitar/guitar-43-v62.ogg",
+     "duration": 3.4,
+     "peak": 0.1606
+    },
+    {
+     "midi": 43,
+     "vel": 104,
+     "file": "guitar/guitar-43-v104.ogg",
+     "duration": 3.4,
+     "peak": 0.4615
+    },
+    {
+     "midi": 46,
+     "vel": 62,
+     "file": "guitar/guitar-46-v62.ogg",
+     "duration": 3.4,
+     "peak": 0.1671
+    },
+    {
+     "midi": 46,
+     "vel": 104,
+     "file": "guitar/guitar-46-v104.ogg",
+     "duration": 3.4,
+     "peak": 0.4696
+    },
+    {
+     "midi": 49,
+     "vel": 62,
+     "file": "guitar/guitar-49-v62.ogg",
+     "duration": 3.4,
+     "peak": 0.1649
+    },
+    {
+     "midi": 49,
+     "vel": 104,
+     "file": "guitar/guitar-49-v104.ogg",
+     "duration": 3.4,
+     "peak": 0.4614
+    },
+    {
+     "midi": 52,
+     "vel": 62,
+     "file": "guitar/guitar-52-v62.ogg",
+     "duration": 3.4,
+     "peak": 0.1671
+    },
+    {
+     "midi": 52,
+     "vel": 104,
+     "file": "guitar/guitar-52-v104.ogg",
+     "duration": 3.4,
+     "peak": 0.4785
+    },
+    {
+     "midi": 55,
+     "vel": 62,
+     "file": "guitar/guitar-55-v62.ogg",
+     "duration": 3.4,
+     "peak": 0.1715
+    },
+    {
+     "midi": 55,
+     "vel": 104,
+     "file": "guitar/guitar-55-v104.ogg",
+     "duration": 3.4,
+     "peak": 0.4767
+    },
+    {
+     "midi": 58,
+     "vel": 62,
+     "file": "guitar/guitar-58-v62.ogg",
+     "duration": 3.4,
+     "peak": 0.1699
+    },
+    {
+     "midi": 58,
+     "vel": 104,
+     "file": "guitar/guitar-58-v104.ogg",
+     "duration": 3.4,
+     "peak": 0.484
+    },
+    {
+     "midi": 61,
+     "vel": 62,
+     "file": "guitar/guitar-61-v62.ogg",
+     "duration": 3.4,
+     "peak": 0.1635
+    },
+    {
+     "midi": 61,
+     "vel": 104,
+     "file": "guitar/guitar-61-v104.ogg",
+     "duration": 3.4,
+     "peak": 0.4785
+    },
+    {
+     "midi": 64,
+     "vel": 62,
+     "file": "guitar/guitar-64-v62.ogg",
+     "duration": 3.4,
+     "peak": 0.1632
+    },
+    {
+     "midi": 64,
+     "vel": 104,
+     "file": "guitar/guitar-64-v104.ogg",
+     "duration": 3.4,
+     "peak": 0.4749
+    },
+    {
+     "midi": 67,
+     "vel": 62,
+     "file": "guitar/guitar-67-v62.ogg",
+     "duration": 3.4,
+     "peak": 0.1508
+    },
+    {
+     "midi": 67,
+     "vel": 104,
+     "file": "guitar/guitar-67-v104.ogg",
+     "duration": 3.4,
+     "peak": 0.4487
+    },
+    {
+     "midi": 70,
+     "vel": 62,
+     "file": "guitar/guitar-70-v62.ogg",
+     "duration": 3.4,
+     "peak": 0.1663
+    },
+    {
+     "midi": 70,
+     "vel": 104,
+     "file": "guitar/guitar-70-v104.ogg",
+     "duration": 3.4,
+     "peak": 0.4723
+    },
+    {
+     "midi": 73,
+     "vel": 62,
+     "file": "guitar/guitar-73-v62.ogg",
+     "duration": 3.4,
+     "peak": 0.1639
+    },
+    {
+     "midi": 73,
+     "vel": 104,
+     "file": "guitar/guitar-73-v104.ogg",
+     "duration": 3.4,
+     "peak": 0.4624
+    },
+    {
+     "midi": 76,
+     "vel": 62,
+     "file": "guitar/guitar-76-v62.ogg",
+     "duration": 3.4,
+     "peak": 0.1566
+    },
+    {
+     "midi": 76,
+     "vel": 104,
+     "file": "guitar/guitar-76-v104.ogg",
+     "duration": 3.4,
+     "peak": 0.4525
+    }
+   ]
+  },
+  "bass": {
+   "program": 33,
+   "stereo": false,
+   "notes": [
+    {
+     "midi": 28,
+     "vel": 70,
+     "file": "bass/bass-28-v70.ogg",
+     "duration": 3.2,
+     "peak": 0.2037
+    },
+    {
+     "midi": 28,
+     "vel": 108,
+     "file": "bass/bass-28-v108.ogg",
+     "duration": 3.2,
+     "peak": 0.5176
+    },
+    {
+     "midi": 31,
+     "vel": 70,
+     "file": "bass/bass-31-v70.ogg",
+     "duration": 3.2,
+     "peak": 0.2129
+    },
+    {
+     "midi": 31,
+     "vel": 108,
+     "file": "bass/bass-31-v108.ogg",
+     "duration": 3.2,
+     "peak": 0.5238
+    },
+    {
+     "midi": 34,
+     "vel": 70,
+     "file": "bass/bass-34-v70.ogg",
+     "duration": 3.2,
+     "peak": 0.1993
+    },
+    {
+     "midi": 34,
+     "vel": 108,
+     "file": "bass/bass-34-v108.ogg",
+     "duration": 3.2,
+     "peak": 0.517
+    },
+    {
+     "midi": 37,
+     "vel": 70,
+     "file": "bass/bass-37-v70.ogg",
+     "duration": 3.2,
+     "peak": 0.2211
+    },
+    {
+     "midi": 37,
+     "vel": 108,
+     "file": "bass/bass-37-v108.ogg",
+     "duration": 3.2,
+     "peak": 0.4989
+    },
+    {
+     "midi": 40,
+     "vel": 70,
+     "file": "bass/bass-40-v70.ogg",
+     "duration": 3.2,
+     "peak": 0.2151
+    },
+    {
+     "midi": 40,
+     "vel": 108,
+     "file": "bass/bass-40-v108.ogg",
+     "duration": 3.2,
+     "peak": 0.5166
+    },
+    {
+     "midi": 43,
+     "vel": 70,
+     "file": "bass/bass-43-v70.ogg",
+     "duration": 3.2,
+     "peak": 0.2127
+    },
+    {
+     "midi": 43,
+     "vel": 108,
+     "file": "bass/bass-43-v108.ogg",
+     "duration": 3.2,
+     "peak": 0.5083
+    },
+    {
+     "midi": 46,
+     "vel": 70,
+     "file": "bass/bass-46-v70.ogg",
+     "duration": 3.2,
+     "peak": 0.2138
+    },
+    {
+     "midi": 46,
+     "vel": 108,
+     "file": "bass/bass-46-v108.ogg",
+     "duration": 3.2,
+     "peak": 0.512
+    },
+    {
+     "midi": 49,
+     "vel": 70,
+     "file": "bass/bass-49-v70.ogg",
+     "duration": 3.2,
+     "peak": 0.2192
+    },
+    {
+     "midi": 49,
+     "vel": 108,
+     "file": "bass/bass-49-v108.ogg",
+     "duration": 3.2,
+     "peak": 0.5162
+    },
+    {
+     "midi": 52,
+     "vel": 70,
+     "file": "bass/bass-52-v70.ogg",
+     "duration": 3.2,
+     "peak": 0.2141
+    },
+    {
+     "midi": 52,
+     "vel": 108,
+     "file": "bass/bass-52-v108.ogg",
+     "duration": 3.2,
+     "peak": 0.5205
+    },
+    {
+     "midi": 55,
+     "vel": 70,
+     "file": "bass/bass-55-v70.ogg",
+     "duration": 3.2,
+     "peak": 0.2142
+    },
+    {
+     "midi": 55,
+     "vel": 108,
+     "file": "bass/bass-55-v108.ogg",
+     "duration": 3.2,
+     "peak": 0.5151
+    },
+    {
+     "midi": 58,
+     "vel": 70,
+     "file": "bass/bass-58-v70.ogg",
+     "duration": 3.2,
+     "peak": 0.2139
+    },
+    {
+     "midi": 58,
+     "vel": 108,
+     "file": "bass/bass-58-v108.ogg",
+     "duration": 3.2,
+     "peak": 0.5109
+    }
+   ]
+  },
+  "strings": {
+   "program": 48,
+   "stereo": true,
+   "notes": [
+    {
+     "midi": 36,
+     "vel": 88,
+     "file": "strings/strings-36-v88.ogg",
+     "duration": 5.4,
+     "peak": 0.2113,
+     "loopStart": 2.2,
+     "loopEnd": 3.4
+    },
+    {
+     "midi": 40,
+     "vel": 88,
+     "file": "strings/strings-40-v88.ogg",
+     "duration": 5.4,
+     "peak": 0.2202,
+     "loopStart": 2.2,
+     "loopEnd": 3.4
+    },
+    {
+     "midi": 44,
+     "vel": 88,
+     "file": "strings/strings-44-v88.ogg",
+     "duration": 5.4,
+     "peak": 0.2134,
+     "loopStart": 2.2,
+     "loopEnd": 3.4
+    },
+    {
+     "midi": 48,
+     "vel": 88,
+     "file": "strings/strings-48-v88.ogg",
+     "duration": 5.4,
+     "peak": 0.2161,
+     "loopStart": 2.2,
+     "loopEnd": 3.4
+    },
+    {
+     "midi": 52,
+     "vel": 88,
+     "file": "strings/strings-52-v88.ogg",
+     "duration": 5.4,
+     "peak": 0.215,
+     "loopStart": 2.2,
+     "loopEnd": 3.4
+    },
+    {
+     "midi": 56,
+     "vel": 88,
+     "file": "strings/strings-56-v88.ogg",
+     "duration": 5.4,
+     "peak": 0.2177,
+     "loopStart": 2.2,
+     "loopEnd": 3.4
+    },
+    {
+     "midi": 60,
+     "vel": 88,
+     "file": "strings/strings-60-v88.ogg",
+     "duration": 5.4,
+     "peak": 0.2156,
+     "loopStart": 2.2,
+     "loopEnd": 3.4
+    },
+    {
+     "midi": 64,
+     "vel": 88,
+     "file": "strings/strings-64-v88.ogg",
+     "duration": 5.4,
+     "peak": 0.2139,
+     "loopStart": 2.2,
+     "loopEnd": 3.4
+    },
+    {
+     "midi": 68,
+     "vel": 88,
+     "file": "strings/strings-68-v88.ogg",
+     "duration": 5.4,
+     "peak": 0.2159,
+     "loopStart": 2.2,
+     "loopEnd": 3.4
+    },
+    {
+     "midi": 72,
+     "vel": 88,
+     "file": "strings/strings-72-v88.ogg",
+     "duration": 5.4,
+     "peak": 0.2168,
+     "loopStart": 2.2,
+     "loopEnd": 3.4
+    },
+    {
+     "midi": 76,
+     "vel": 88,
+     "file": "strings/strings-76-v88.ogg",
+     "duration": 5.4,
+     "peak": 0.2167,
+     "loopStart": 2.2,
+     "loopEnd": 3.4
+    },
+    {
+     "midi": 80,
+     "vel": 88,
+     "file": "strings/strings-80-v88.ogg",
+     "duration": 5.4,
+     "peak": 0.2176,
+     "loopStart": 2.2,
+     "loopEnd": 3.4
+    },
+    {
+     "midi": 84,
+     "vel": 88,
+     "file": "strings/strings-84-v88.ogg",
+     "duration": 5.4,
+     "peak": 0.2478,
+     "loopStart": 2.2,
+     "loopEnd": 3.4
+    }
+   ]
+  },
+  "drums": {
+   "hits": {
+    "kick": {
+     "file": "drums/kick.ogg",
+     "duration": 1.2,
+     "peak": 0.3758
+    },
+    "snare": {
+     "file": "drums/snare.ogg",
+     "duration": 1.2,
+     "peak": 0.5861
+    },
+    "ghost": {
+     "file": "drums/ghost.ogg",
+     "duration": 1.2,
+     "peak": 0.4401
+    },
+    "snare2": {
+     "file": "drums/snare2.ogg",
+     "duration": 1.2,
+     "peak": 0.5751
+    },
+    "clap": {
+     "file": "drums/clap.ogg",
+     "duration": 1.2,
+     "peak": 0.6542
+    },
+    "chat": {
+     "file": "drums/chat.ogg",
+     "duration": 1.2,
+     "peak": 0.1128
+    },
+    "ohat": {
+     "file": "drums/ohat.ogg",
+     "duration": 1.8,
+     "peak": 0.1195
+    },
+    "perc": {
+     "file": "drums/perc.ogg",
+     "duration": 1.2,
+     "peak": 0.5422
+    },
+    "tamb": {
+     "file": "drums/tamb.ogg",
+     "duration": 1.2,
+     "peak": 0.428
+    },
+    "tomHi": {
+     "file": "drums/tomHi.ogg",
+     "duration": 1.6,
+     "peak": 0.4266
+    },
+    "tomMid": {
+     "file": "drums/tomMid.ogg",
+     "duration": 1.6,
+     "peak": 0.5159
+    },
+    "tomLow": {
+     "file": "drums/tomLow.ogg",
+     "duration": 1.6,
+     "peak": 0.5493
+    },
+    "tomFloor": {
+     "file": "drums/tomFloor.ogg",
+     "duration": 1.6,
+     "peak": 0.5033
+    },
+    "crash": {
+     "file": "drums/crash.ogg",
+     "duration": 3.0,
+     "peak": 0.2777
+    },
+    "ride": {
+     "file": "drums/ride.ogg",
+     "duration": 2.6,
+     "peak": 0.2078
+    }
+   }
+  }
+ }
+}

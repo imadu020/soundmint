@@ -4,6 +4,7 @@
 
 import * as C from './core.js';
 import { Engine, renderSongOffline, Recorder, takeChain } from './audio.js';
+import { preloadForProject } from './samples.js';
 import * as T from './tts.js';
 import * as V from './voice.js';
 import * as S from './storage.js';
@@ -530,6 +531,12 @@ async function doPlay() {
   const fromBar = Math.max(1, parseInt($('fromBar').value, 10) || 1);
   const fromStep = Math.min((fromBar - 1) * C.STEPS_PER_BAR, flat.totalSteps - 1);
   const assets = await collectAssets(playProj);
+  // Real instrument samples load on demand (and are preloaded in the
+  // background from boot). Play never waits on them: the scheduler
+  // looks ahead, so notes use samples the moment they are decoded and
+  // the synth voices cover anything still in flight — the band swaps
+  // in within a beat instead of the listener waiting on a spinner.
+  preloadForProject(playProj, 0).catch(() => {});
   T.stopSpeaking();
   const started = engine.play({
     project: playProj, loopLayers: assets.loopLayers, takeBuffers: assets.takeBuffers,
@@ -1052,6 +1059,9 @@ function init() {
   // Restore take buffers lazily (decoded on first use). Preload loop buffers
   // for layers already in the project so Play is instant.
   for (const L of project.loopLayers) ensureLoopBuf(L.file).catch(() => {});
+  // Warm the sampled instruments in the background so the first Play
+  // already sounds like the real band.
+  preloadForProject(project, 0).catch(() => {});
 }
 
 init();

@@ -13,7 +13,7 @@
    - Other same-origin GETs: stale-while-revalidate — serve the cache
      instantly and refresh it in the background so updates still land. */
 
-var CACHE = 'soundmint-v2';
+var CACHE = 'soundmint-v3';
 
 var PRECACHE = [
   '/',
@@ -34,12 +34,16 @@ var PRECACHE = [
   '/guides/poem-to-song/index.html',
   '/guides/text-to-song/',
   '/guides/text-to-song/index.html',
+  '/guides/realistic-sound/',
+  '/guides/realistic-sound/index.html',
   '/manifest.webmanifest',
   '/assets/css/style.css',
   '/assets/css/maker.css',
   '/assets/js/app.js',
   '/assets/js/maker.js',
   '/assets/js/composer.js',
+  '/assets/js/performance.js',
+  '/assets/js/samples.js',
   '/assets/js/audio.js',
   '/assets/js/core.js',
   '/assets/js/storage.js',

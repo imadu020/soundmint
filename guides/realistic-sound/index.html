@@ -1,0 +1,106 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Why AI Songs Sound Fake — and How to Make AI Music Sound Real | SoundMint</title>
+<meta name="description" content="AI music sounds fake for three reasons: synth tones, robot timing and no mix. SoundMint fixes all three in your browser — real recorded piano, guitar, bass, strings and drums, human timing, and a mastered export.">
+<link rel="canonical" href="https://soundmint-b7t.pages.dev/guides/realistic-sound/">
+<script async src="https://www.googletagmanager.com/gtag/js?id=G-TPGWKC2JJ9"></script>
+<script>
+window.dataLayer = window.dataLayer || [];
+function gtag(){dataLayer.push(arguments);}
+gtag('js', new Date());
+gtag('config', 'G-TPGWKC2JJ9');
+</script>
+<meta property="og:type" content="article">
+<meta property="og:site_name" content="SoundMint">
+<meta property="og:title" content="Why AI Songs Sound Fake — and How SoundMint Makes Them Sound Real">
+<meta property="og:description" content="Real recorded instruments, played-in timing, and a real mix — how a browser song maker closes the gap between generated music and recorded music.">
+<meta property="og:url" content="https://soundmint-b7t.pages.dev/guides/realistic-sound/">
+<meta property="og:image" content="https://soundmint-b7t.pages.dev/assets/og.png">
+<link rel="icon" href="../../assets/img/favicon.svg" type="image/svg+xml">
+<link rel="icon" href="../../assets/img/favicon.ico" sizes="any">
+<link rel="icon" type="image/png" sizes="32x32" href="../../assets/img/favicon-32.png">
+<link rel="icon" type="image/png" sizes="16x16" href="../../assets/img/favicon-16.png">
+<link rel="apple-touch-icon" sizes="180x180" href="../../assets/img/apple-touch-icon.png">
+<link rel="manifest" href="/manifest.webmanifest">
+<meta name="theme-color" content="#C51162">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="../../assets/css/style.css">
+<script type="application/ld+json">
+{"@context": "https://schema.org", "@graph": [{"@type": "WebPage", "name": "Why AI Songs Sound Fake — and How to Make AI Music Sound Real | SoundMint", "description": "AI music sounds fake for three reasons: synth tones, robot timing and no mix. SoundMint fixes all three in your browser — real recorded piano, guitar, bass, strings and drums, human timing, and a mastered export.", "url": "https://soundmint-b7t.pages.dev/guides/realistic-sound/", "isPartOf": {"@type": "WebSite", "name": "SoundMint", "url": "https://soundmint-b7t.pages.dev/"}}, {"@type": "BreadcrumbList", "itemListElement": [{"@type": "ListItem", "position": 1, "name": "SoundMint", "item": "https://soundmint-b7t.pages.dev/"}, {"@type": "ListItem", "position": 2, "name": "Why AI Songs Sound Fake — and How to Make AI Music Sound Real", "item": "https://soundmint-b7t.pages.dev/guides/realistic-sound/"}]}, {"@type": "FAQPage", "mainEntity": [{"@type": "Question", "name": "Does SoundMint use real instruments?", "acceptedAnswer": {"@type": "Answer", "text": "Yes. The piano, steel guitar, fingered bass, string ensemble and the full drum kit are real recorded samples (from the FluidR3 sound library, used under the MIT licence), loaded on demand in your browser. The chiptune sound stays synthesized on purpose — that is what chiptune is supposed to sound like — and the synth voices remain as a fallback if a sample has not loaded yet."}}, {"@type": "Question", "name": "Why does AI music sound fake?", "acceptedAnswer": {"@type": "Answer", "text": "Usually three things: the tones are raw synthesizer waveforms instead of recorded instruments, every note lands at exactly the same volume at exactly the grid time (no human player does that), and there is no mix — no EQ, no room, no consistent loudness. Fixing those three is most of the distance between a generated jingle and a recording."}}, {"@type": "Question", "name": "Is the downloaded song the same as what plays in the player?", "acceptedAnswer": {"@type": "Answer", "text": "Yes. The player and the WAV download are rendered by the same engine, from the same performed version of the song — same notes, same human timing, same mix. The export adds one mastering step: a single loudness adjustment to -14 LUFS, the level streaming platforms expect."}}, {"@type": "Question", "name": "Can SoundMint sing my lyrics like Suno?", "acceptedAnswer": {"@type": "Answer", "text": "No — honestly. SoundMint is an instrumental composer: it writes and performs the music, and it cannot sing. Sung AI vocals need large cloud models, accounts and credits. What SoundMint offers instead is a free, unlimited instrumental song maker that runs entirely on your device — and a Studio where you can record your own voice over the song."}}]}]}
+</script>
+</head>
+<body>
+<header class="topbar">
+  <a class="brand" href="../../"><img class="brand-mark" src="../../assets/img/logo.svg" width="30" height="30" alt="" aria-hidden="true"><span>Sound<strong>Mint</strong></span></a>
+  <nav><a href="../../">Studio</a><a href="../../how-it-works/">How it works</a><a href="../../text-to-audio/">Text-to-Audio</a><a href="../../voice-studio/">Voice Studio</a><a href="../../privacy/">Privacy</a></nav>
+</header>
+<div class="ad-slot leader-slot" data-slot="page-top"></div>
+<header class="page-hero">
+  <div class="page-hero-inner" data-reveal>
+    <p class="eyebrow">Guide</p>
+    <h1>Why AI Songs Sound Fake — and How SoundMint Makes Them Sound Real</h1>
+    <p class="lede">Most generated music gives itself away in the first three seconds. Not because the notes are wrong — because the <i>sounds</i> are raw synthesizer tones, every note is played at exactly the same volume on exactly the same grid, and nobody mixed it. SoundMint attacks all three problems, in your browser, for free. Here is how, honestly — including where the limits still are.</p>
+  </div>
+</header>
+<div class="page" data-reveal>
+
+  <h2>1. Real instruments, recorded — not waveforms</h2>
+  <p>A synthesizer's piano-ish tone is a formula. A real piano note is a recording: hammer noise, string resonance, a decay that changes as it rings. SoundMint now plays <b>real recorded samples</b> — grand piano, steel-string guitar, fingered electric bass, a string ensemble and a full acoustic drum kit (kick, snare, rimshot, clap, hats, toms, crash and ride) — drawn from the FluidR3 sound library (© Frank Wen, used under the MIT licence — full credits in the site's LICENCES file). The samples load on demand the first time a song needs them, so the page itself stays fast. Two sounds stay synthesized on purpose: the chiptune lead (that <i>is</i> the sound of chiptune) and the fallback voices that cover any note whose sample has not arrived yet — a song never plays silent.</p>
+
+  <h2>2. Played, not typed: the performance layer</h2>
+  <p>Real musicians never play two notes at the same volume, and never land exactly on the grid. So before any SoundMint song is played or exported, it goes through a <b>performance layer</b> that interprets the score the way a band would:</p>
+  <ul>
+    <li><b>Velocities with a shape</b> — downbeats lean in, phrases swell toward their middle and relax at the edges, hi-hats alternate strong and weak strokes.</li>
+    <li><b>Micro-timing</b> — every note sits a few thousandths of a second early or late, each instrument with its own looseness: drums tight, the melody breathing, hats a hair behind the beat.</li>
+    <li><b>Ghost notes and fills</b> — the drummer tucks quiet ghost snares around the backbeat and closes each phrase with a fill — a snare build, a run down the toms — landing on a crash.</li>
+    <li><b>Strummed chords</b> — chord tones are not stamped simultaneously; they roll low-to-high in a few hundredths of a second, like fingers across strings.</li>
+    <li><b>Bass locked to the kick</b> — the bass plays the chord root on the kick drum's own hits, with its exact timing, and sometimes walks up to the fifth at the end of a bar.</li>
+  </ul>
+  <p>The performance is deterministic — the same song always performs the same way — and the player and the download share that exact performance, so what you hear is precisely what you get.</p>
+
+  <h2>3. Arranged like a song, not a loop</h2>
+  <p>Underneath, the composer builds real song form — intro, verse, chorus, bridge, outro — with chord progressions drawn from the patterns real songs use in each genre. Jazz and lo-fi chords gain their seventh, cinematic chords an added ninth, and a quiet plucked <b>arpeggio countermelody</b> answers the main melody in the verses and choruses. The bass line is written from the drum pattern, not pasted beside it.</p>
+
+  <h2>4. Mixed and mastered</h2>
+  <p>A recording is also a mix. Each instrument family now runs through its own channel with EQ and, for drums and bass, compression; a convolution reverb puts the band in one shared room; and every export is measured and levelled to <b>−14 LUFS</b> — the loudness streaming platforms normalise to — with the peak kept safely under clipping. That is why a SoundMint download sits at a sensible volume next to everything else in your library instead of whispering or shouting.</p>
+
+  <h2>The honest limits</h2>
+  <div class="guide-note">
+    <p>SoundMint is an <b>instrumental composer — it cannot sing</b>, and nothing on this page changes that. Sung AI vocals need large cloud models; SoundMint runs entirely on your device, free and unlimited, and the trade is that the voice is yours to add (the Studio records it). The sample library is also browser-sized — a few megabytes of the most useful notes, not a studio's hundred-gigabyte collection — so a sampled piano here is a good recording played well, not a concert-hall production. Within those limits, everything above is real, and you can hear each piece of it.</p>
+  </div>
+
+  <p class="cta-row"><a class="btn primary" href="../../#make">Make a song and hear it — free</a></p>
+
+  <h2>Frequently asked questions</h2>
+  <div class="faq-item">
+    <h3>Does SoundMint use real instruments?</h3>
+    <p>Yes. The piano, steel guitar, fingered bass, string ensemble and the full drum kit are real recorded samples (from the FluidR3 sound library, used under the MIT licence), loaded on demand in your browser. The chiptune sound stays synthesized on purpose — that is what chiptune is supposed to sound like — and the synth voices remain as a fallback if a sample has not loaded yet.</p>
+  </div>
+  <div class="faq-item">
+    <h3>Why does AI music sound fake?</h3>
+    <p>Usually three things: the tones are raw synthesizer waveforms instead of recorded instruments, every note lands at exactly the same volume at exactly the grid time (no human player does that), and there is no mix — no EQ, no room, no consistent loudness. Fixing those three is most of the distance between a generated jingle and a recording.</p>
+  </div>
+  <div class="faq-item">
+    <h3>Is the downloaded song the same as what plays in the player?</h3>
+    <p>Yes. The player and the WAV download are rendered by the same engine, from the same performed version of the song — same notes, same human timing, same mix. The export adds one mastering step: a single loudness adjustment to −14 LUFS, the level streaming platforms expect.</p>
+  </div>
+  <div class="faq-item">
+    <h3>Can SoundMint sing my lyrics like Suno?</h3>
+    <p>No — honestly. SoundMint is an instrumental composer: it writes and performs the music, and it cannot sing. Sung AI vocals need large cloud models, accounts and credits. What SoundMint offers instead is a free, unlimited instrumental song maker that runs entirely on your device — and a Studio where you can record your own voice over the song.</p>
+  </div>
+</div>
+<section class="sisters">
+  <h2>Related sites</h2>
+  <div class="sister-grid"><a class="sister-card" data-reveal style="--sc:#00BFA5" href="https://cutmint.pages.dev"><span class="sister-mark">C</span><span class="sister-body"><strong>CutMint</strong><span>Auto video editor in your browser</span></span><span class="sister-go">Open →</span></a><a class="sister-card" data-reveal style="--sc:#00C853" href="https://guestmint.pages.dev"><span class="sister-mark">G</span><span class="sister-body"><strong>GuestMint</strong><span>Record podcast guests remotely</span></span><span class="sister-go">Open →</span></a><a class="sister-card" data-reveal style="--sc:#AA00FF" href="https://creatorsflow-ai.pages.dev"><span class="sister-mark">F</span><span class="sister-body"><strong>CreatorFlow</strong><span>Free tools and guides for YouTube creators</span></span><span class="sister-go">Open →</span></a></div>
+</section>
+<div class="ad-slot" data-slot="page-bottom"></div>
+<footer>SoundMint — part of the WebMint fleet. <a href="../../">Back to the studio</a> · <a href="/#all-our-websites">All our websites</a> · <a href="https://araplhn.org/4/a900d2e56fe69ee354db199b00657ed5" target="_blank" rel="sponsored noopener">Sponsored</a></footer>
+<script src="../../assets/js/motion.js" defer></script>
+<script src="/assets/js/ads.js" defer></script>
+</body>
+</html>

@@ -1,17 +1,44 @@
 /* SoundMint audio engine — WebAudio.
    - Lookahead scheduler (25 ms tick, 0.12 s horizon) drives the song from
      the audio clock, so timing is sample-accurate, not setInterval drift.
-   - Drums and instruments are synthesized live (no samples).
-   - The same event list renders offline for WAV export. */
+   - Instruments and drums play real recorded samples (samples.js) once
+     loaded, with the original synth voices as the always-available
+     fallback — the performance layer (performance.js) supplies the
+     velocities and human timing both paths share.
+   - The same performance event list renders offline for WAV export,
+     through the same mix, so the download is the song the player plays. */
 
 import * as C from './core.js';
+import { buildPerformance } from './performance.js';
+import { sampleNote, sampleDrum, preloadForProject } from './samples.js';
 
-function makeImpulse(ctx, seconds = 1.9, decay = 2.8) {
+/* Small deterministic PRNG (mulberry32) — the reverb impulse is seeded
+   so live playback and offline renders use the identical room. */
+function rng32(seed) {
+  let a = (seed >>> 0) || 1;
+  return function () {
+    a = (a + 0x6d2b79f5) | 0;
+    let t = Math.imul(a ^ (a >>> 15), 1 | a);
+    t = (t + Math.imul(t ^ (t >>> 7), 61 | t)) ^ t;
+    return ((t ^ (t >>> 14)) >>> 0) / 4294967296;
+  };
+}
+
+function makeImpulse(ctx, seconds = 2.2, decay = 3.0) {
   const sr = ctx.sampleRate, len = Math.floor(sr * seconds);
   const buf = ctx.createBuffer(2, len, sr);
+  const rand = rng32(0x51ab2);
   for (let ch = 0; ch < 2; ch++) {
     const d = buf.getChannelData(ch);
-    for (let i = 0; i < len; i++) d[i] = (Math.random() * 2 - 1) * Math.pow(1 - i / len, decay);
+    let lp = 0;
+    for (let i = 0; i < len; i++) {
+      const t = i / len;
+      // Progressive one-pole smoothing: the tail darkens as it decays,
+      // the way a real room absorbs high frequencies first.
+      const a = 0.92 - 0.72 * t;
+      lp += a * ((rand() * 2 - 1) - lp);
+      d[i] = lp * Math.pow(1 - t, decay) * 1.6;
+    }
   }
   return buf;
 }
@@ -189,6 +216,134 @@ export function makeSends(ctx, dest) {
   return { delay, reverb: verb };
 }
 
+/* ---------------- Master chain & mix buses ----------------
+   One master chain for live and offline alike: gentle high-pass to
+   clear sub-rumble, then a glue compressor. Each instrument family
+   gets a bus with its own EQ (and compression for drums and bass),
+   a fader, and fixed reverb/delay sends — a small, honest version of
+   what a mixing desk does to a real recording. */
+
+export function makeMaster(ctx, dest) {
+  const g = ctx.createGain(); g.gain.value = 0.9;
+  const hp = ctx.createBiquadFilter(); hp.type = 'highpass'; hp.frequency.value = 26; hp.Q.value = 0.5;
+  const comp = ctx.createDynamicsCompressor();
+  comp.threshold.value = -14; comp.knee.value = 18; comp.ratio.value = 4;
+  comp.attack.value = 0.004; comp.release.value = 0.19;
+  g.connect(hp); hp.connect(comp); comp.connect(dest);
+  return g;
+}
+
+function busEq(ctx, out, specs) {
+  let node = out;
+  for (const s of specs) {
+    const f = ctx.createBiquadFilter();
+    f.type = s.type; f.frequency.value = s.freq;
+    if (s.q) f.Q.value = s.q;
+    if (s.gain) f.gain.value = s.gain;
+    node.connect(f); node = f;
+  }
+  return node;
+}
+
+function busComp(ctx, out, thr, ratio, attack, release) {
+  const c = ctx.createDynamicsCompressor();
+  c.threshold.value = thr; c.ratio.value = ratio; c.knee.value = 12;
+  c.attack.value = attack; c.release.value = release;
+  out.connect(c);
+  return c;
+}
+
+export function makeMix(ctx, dest, sends) {
+  const mk = (eqSpecs, comp, level, revSend, delSend) => {
+    const input = ctx.createGain();
+    let tail = busEq(ctx, input, eqSpecs);
+    if (comp) tail = busComp(ctx, tail, comp[0], comp[1], comp[2], comp[3]);
+    const fader = ctx.createGain(); fader.gain.value = level;
+    tail.connect(fader); fader.connect(dest);
+    if (sends) {
+      if (revSend) { const s = ctx.createGain(); s.gain.value = revSend; tail.connect(s); s.connect(sends.reverb); }
+      if (delSend) { const s = ctx.createGain(); s.gain.value = delSend; tail.connect(s); s.connect(sends.delay); }
+    }
+    return input;
+  };
+  return {
+    drums: mk([
+      { type: 'peaking', freq: 400, q: 0.8, gain: -2 },
+      { type: 'highshelf', freq: 6500, gain: 2 },
+    ], [-18, 3, 0.003, 0.16], 0.95, 0.10, 0),
+    bass: mk([
+      { type: 'lowshelf', freq: 110, gain: 3 },
+      { type: 'lowpass', freq: 3200 },
+    ], [-20, 4, 0.01, 0.2], 0.95, 0.03, 0),
+    mel: mk([
+      { type: 'peaking', freq: 2800, q: 0.7, gain: 1.5 },
+      { type: 'highshelf', freq: 8500, gain: 1 },
+    ], null, 0.9, 0.20, 0.07),
+    pad: mk([
+      { type: 'lowshelf', freq: 200, gain: -2 },
+      { type: 'lowpass', freq: 5200 },
+    ], null, 0.85, 0.32, 0.05),
+    chip: mk([
+      { type: 'highpass', freq: 280 },
+      { type: 'peaking', freq: 3200, q: 0.8, gain: 1 },
+    ], null, 0.8, 0.14, 0.10),
+  };
+}
+
+export function busForInst(mix, inst) {
+  if (inst === 'bass') return mix.bass;
+  if (inst === 'pad' || inst === 'softpad') return mix.pad;
+  if (inst === 'chip') return mix.chip;
+  return mix.mel;
+}
+
+/* ---------------- Performed voices (samples first, synth fallback) --- */
+
+const TOM_SYNTH = { tomHi: [168, 92], tomMid: [132, 76], tomLow: [106, 63], tomFloor: [89, 53] };
+
+/* hit: a performance drum event {row, variant, vel}. Recorded hits are
+   used when loaded; the synth kit (plus synth toms/crash/ride) covers
+   everything else, so a fill never plays silent. */
+export function drumHitEx(ctx, dest, noiseBuf, hit, time) {
+  const vel = hit.vel == null ? 0.9 : hit.vel;
+  if (sampleDrum(ctx, dest, hit.row, hit.variant, time, vel)) return;
+  if (hit.variant === 'ghost') { drumHit(ctx, dest, noiseBuf, 'snare', time, vel * 1.6); return; }
+  if (hit.variant === 'crash' || hit.row === 'crash') {
+    const n = ctx.createBufferSource(); n.buffer = noiseBuf;
+    const f = ctx.createBiquadFilter(); f.type = 'highpass'; f.frequency.value = 5200;
+    const g = ctx.createGain();
+    g.gain.setValueAtTime(vel * 0.5, time);
+    g.gain.exponentialRampToValueAtTime(0.001, time + 1.5);
+    n.connect(f); f.connect(g); g.connect(dest);
+    n.start(time); n.stop(time + 1.55);
+    return;
+  }
+  const tom = TOM_SYNTH[hit.variant] || TOM_SYNTH[hit.row];
+  if (tom) {
+    const o = ctx.createOscillator(), og = ctx.createGain();
+    o.type = 'sine';
+    o.frequency.setValueAtTime(tom[0], time);
+    o.frequency.exponentialRampToValueAtTime(tom[1], time + 0.16);
+    og.gain.setValueAtTime(vel * 0.85, time);
+    og.gain.exponentialRampToValueAtTime(0.001, time + 0.3);
+    o.connect(og); og.connect(dest);
+    o.start(time); o.stop(time + 0.32);
+    return;
+  }
+  drumHit(ctx, dest, noiseBuf, hit.row, time, vel);
+}
+
+/* note: a performance note {midi, inst, vel}. Sampled instruments are
+   used when loaded (pans: pads spread a little across the stereo field,
+   the way a string section sits); otherwise the synth voice plays. */
+export function noteOnEx(ctx, dest, note, time, dur) {
+  const vel = note.vel == null ? 0.8 : note.vel;
+  let pan = 0;
+  if (note.inst === 'pad' || note.inst === 'softpad') pan = (((note.midi % 7) + 7) % 7 - 3) * 0.055;
+  if (sampleNote(ctx, dest, note.inst, note.midi, time, dur, vel, pan)) return;
+  noteOn(ctx, dest, note.midi, time, dur, note.inst, vel);
+}
+
 /* ---------------- Live engine ---------------- */
 
 export class Engine {
@@ -202,11 +357,7 @@ export class Engine {
     if (this.ctx) { if (this.ctx.state === 'suspended') this.ctx.resume(); return this.ctx; }
     const AC = window.AudioContext || window.webkitAudioContext;
     this.ctx = new AC();
-    const comp = this.ctx.createDynamicsCompressor();
-    comp.threshold.value = -14; comp.ratio.value = 4; comp.knee.value = 18;
-    comp.connect(this.ctx.destination);
-    this.master = this.ctx.createGain(); this.master.gain.value = 0.9;
-    this.master.connect(comp);
+    this.master = makeMaster(this.ctx, this.ctx.destination);
     this.sends = makeSends(this.ctx, this.master);
     this.noiseBuf = makeNoiseBuffer(this.ctx);
     return this.ctx;
@@ -227,11 +378,11 @@ export class Engine {
 
   previewDrum(row) {
     this.ensure();
-    drumHit(this.ctx, this.master, this.noiseBuf, row, this.ctx.currentTime + 0.01);
+    drumHitEx(this.ctx, this.master, this.noiseBuf, { row, variant: null, vel: 0.9 }, this.ctx.currentTime + 0.01);
   }
   previewNote(midi, inst) {
     this.ensure();
-    noteOn(this.ctx, this.master, midi, this.ctx.currentTime + 0.01, 0.45, inst);
+    noteOnEx(this.ctx, this.master, { midi, inst, vel: 0.8 }, this.ctx.currentTime + 0.01, 0.45);
   }
 
   /* items: { project (flattened source), loopLayers:[{buffer,startBar,bars,vol,trimStart,trimEnd}],
@@ -245,15 +396,17 @@ export class Engine {
     const flat = C.flattenSong(project);
     if (!flat.totalSteps) return false;
     const bus = ctx.createGain(); bus.gain.value = 1; bus.connect(this.master);
+    const perf = buildPerformance(project);
+    const mix = makeMix(ctx, bus, this.sends);
     const sess = {
-      flat, bus, fromStep: items.fromStep || 0, loop: !!items.loop,
+      flat, bus, perf, mix, fromStep: items.fromStep || 0, loop: !!items.loop,
       startTime: ctx.currentTime + 0.06, drumIdx: 0, noteIdx: 0,
       onStep: items.onStep, onEnd: items.onEnd, lastStepShown: -1,
       bpm: project.bpm, swing: project.swing,
     };
     // Skip events before fromStep.
-    while (sess.drumIdx < flat.drumHits.length && flat.drumHits[sess.drumIdx].step < sess.fromStep) sess.drumIdx++;
-    while (sess.noteIdx < flat.notes.length && flat.notes[sess.noteIdx].step < sess.fromStep) sess.noteIdx++;
+    while (sess.drumIdx < perf.drumHits.length && perf.drumHits[sess.drumIdx].step < sess.fromStep) sess.drumIdx++;
+    while (sess.noteIdx < perf.notes.length && perf.notes[sess.noteIdx].step < sess.fromStep) sess.noteIdx++;
     const rel = (step) => sess.startTime + (C.stepTime(step, sess.bpm, sess.swing) - C.stepTime(sess.fromStep, sess.bpm, sess.swing));
     sess.rel = rel;
     // Loops & takes (bar-aligned, scheduled once for the whole pass).
@@ -294,14 +447,14 @@ export class Engine {
       const horizon = ctx.currentTime + 0.12;
       for (;;) {
         let nextT = Infinity, kind = null;
-        if (sess.drumIdx < flat.drumHits.length) { const t = rel(flat.drumHits[sess.drumIdx].step); if (t < nextT) { nextT = t; kind = 'd'; } }
-        if (sess.noteIdx < flat.notes.length) { const t = rel(flat.notes[sess.noteIdx].step); if (t < nextT) { nextT = t; kind = 'n'; } }
+        if (sess.drumIdx < perf.drumHits.length) { const h = perf.drumHits[sess.drumIdx]; const t = rel(h.step) + h.dt; if (t < nextT) { nextT = t; kind = 'd'; } }
+        if (sess.noteIdx < perf.notes.length) { const n = perf.notes[sess.noteIdx]; const t = rel(n.step) + n.dt; if (t < nextT) { nextT = t; kind = 'n'; } }
         if (kind === null || nextT > horizon) break;
-        if (kind === 'd') { const h = flat.drumHits[sess.drumIdx++]; drumHit(ctx, bus, this.noiseBuf, h.row, Math.max(nextT, ctx.currentTime)); }
+        if (kind === 'd') { const h = perf.drumHits[sess.drumIdx++]; drumHitEx(ctx, mix.drums, this.noiseBuf, h, Math.max(nextT, ctx.currentTime)); }
         else {
-          const n = flat.notes[sess.noteIdx++];
+          const n = perf.notes[sess.noteIdx++];
           const dur = C.stepTime(n.step + n.len, sess.bpm, sess.swing) - C.stepTime(n.step, sess.bpm, sess.swing);
-          noteOn(ctx, bus, n.midi, Math.max(nextT, ctx.currentTime), dur, n.inst);
+          noteOnEx(ctx, busForInst(mix, n.inst), n, Math.max(nextT, ctx.currentTime), dur);
         }
       }
       // Playhead callback + end detection.
@@ -349,23 +502,30 @@ export class Engine {
 /* Renders drums + melody + loops + recorded takes to an AudioBuffer.
    TTS voice lines are NOT included — browsers cannot bake speechSynthesis
    into a file; the UI states this plainly. */
-export async function renderSongOffline(project, assets = {}, sampleRate = 44100) {
+export async function renderSongOffline(project, assets = {}, sampleRate = 44100, opts = {}) {
   const flat = C.flattenSong(project);
   const dur = C.stepsDuration(flat.totalSteps, project.bpm, project.swing) + 0.35;
-  const off = new OfflineAudioContext(2, Math.ceil(dur * sampleRate), sampleRate);
-  const comp = off.createDynamicsCompressor();
-  comp.threshold.value = -14; comp.ratio.value = 4; comp.knee.value = 18;
-  comp.connect(off.destination);
-  const master = off.createGain(); master.gain.value = 0.9; master.connect(comp);
-  const sends = makeSends(off, master);
-  const noiseBuf = makeNoiseBuffer(off);
-  for (const h of flat.drumHits) {
-    drumHit(off, master, noiseBuf, h.row, C.stepTime(h.step, project.bpm, project.swing));
+  // Samples first (they decode on a helper context; the buffers are
+  // context-independent). An export waits properly for the band to load
+  // — the download must be the full performance, every time, so two
+  // exports of the same song come out byte-identical. Only a genuinely
+  // failed load falls back to the synth voices.
+  if (opts.samples !== false) {
+    try { await preloadForProject(project, 30000); } catch (e) { /* synth fallback */ }
   }
-  for (const n of flat.notes) {
-    const t = C.stepTime(n.step, project.bpm, project.swing);
-    const d = C.stepTime(n.step + n.len, project.bpm, project.swing) - t;
-    noteOn(off, master, n.midi, t, d, n.inst);
+  const off = new OfflineAudioContext(2, Math.ceil(dur * sampleRate), sampleRate);
+  const master = makeMaster(off, off.destination);
+  const sends = makeSends(off, master);
+  const mix = makeMix(off, master, sends);
+  const noiseBuf = makeNoiseBuffer(off);
+  const perf = buildPerformance(project);
+  for (const h of perf.drumHits) {
+    drumHitEx(off, mix.drums, noiseBuf, h, Math.max(0, C.stepTime(h.step, project.bpm, project.swing) + h.dt));
+  }
+  for (const n of perf.notes) {
+    const t = Math.max(0, C.stepTime(n.step, project.bpm, project.swing) + n.dt);
+    const d = C.stepTime(n.step + n.len, project.bpm, project.swing) - C.stepTime(n.step, project.bpm, project.swing);
+    noteOnEx(off, busForInst(mix, n.inst), n, t, d);
   }
   const barDur = C.barDuration(project.bpm);
   for (const L of assets.loopLayers || []) {
@@ -386,7 +546,21 @@ export async function renderSongOffline(project, assets = {}, sampleRate = 44100
     src.connect(chainIn);
     src.start(T.startBar * barDur);
   }
-  return await off.startRendering();
+  const rendered = await off.startRendering();
+  if (opts.master === false) return rendered;
+  /* Mastering: one constant gain for the whole song, chosen so the
+     integrated loudness lands on -14 LUFS (the streaming norm) with
+     the peak kept under -1 dBFS. A level change only — the mix,
+     performance and notes are exactly what the live engine plays. */
+  const chans = [rendered.getChannelData(0), rendered.getChannelData(1)];
+  const gain = C.loudnessGain(chans, rendered.sampleRate, -14, 0.89);
+  if (gain === 1) return rendered;
+  const out = off.createBuffer(2, rendered.length, rendered.sampleRate);
+  for (let c = 0; c < 2; c++) {
+    const d = out.getChannelData(c), s = chans[c];
+    for (let i = 0; i < s.length; i++) d[i] = s[i] * gain;
+  }
+  return out;
 }
 
 /* ---------------- Microphone recorder ---------------- */
