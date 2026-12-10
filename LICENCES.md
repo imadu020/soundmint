@@ -1,5 +1,10 @@
 # SoundMint — licences and credits
 
+## MP3 encoder (assets/js/vendor/lame.min.js)
+Score Mode's MP3 export uses **lamejs** 1.2.1, the JavaScript port of the
+LAME MP3 encoder, used under the **LGPL** — https://github.com/zhuker/lamejs
+It runs entirely on the visitor's device; no audio leaves the browser.
+
 ## Built-in backing loops (assets/loops/)
 All tracks are 90-second loops cut from works by **Kevin MacLeod** (incompetech.com),
 licensed under **Creative Commons Attribution 4.0 International (CC BY 4.0)**

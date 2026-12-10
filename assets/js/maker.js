@@ -17,13 +17,15 @@ const esc = (s) => String(s == null ? '' : s).replace(/[&<>"']/g, (c) => ({ '&':
 /* ---------------- Tabs (Make a Song / Studio) ---------------- */
 
 function showPanel(which) {
-  const make = $('panelMake'), studio = $('panelStudio');
+  const make = $('panelMake'), studio = $('panelStudio'), score = $('panelScore');
   if (!make || !studio) return;
   make.hidden = which !== 'make';
   studio.hidden = which !== 'studio';
-  const bm = $('tabBtnMake'), bs = $('tabBtnStudio');
+  if (score) score.hidden = which !== 'score';
+  const bm = $('tabBtnMake'), bs = $('tabBtnStudio'), bc = $('tabBtnScore');
   if (bm) { bm.classList.toggle('on', which === 'make'); bm.setAttribute('aria-selected', which === 'make' ? 'true' : 'false'); }
   if (bs) { bs.classList.toggle('on', which === 'studio'); bs.setAttribute('aria-selected', which === 'studio' ? 'true' : 'false'); }
+  if (bc) { bc.classList.toggle('on', which === 'score'); bc.setAttribute('aria-selected', which === 'score' ? 'true' : 'false'); }
 }
 
 function routeFromHash(scroll) {
@@ -41,6 +43,7 @@ function routeFromHash(scroll) {
     setTimeout(() => { const l = $('mkLyrics'); if (l) l.focus({ preventScroll: false }); }, 60);
     return;
   }
+  if (h === '#score') { showPanel('score'); return; }
   showPanel('make'); // '#make', '' and anything else → the simple front
 }
 
@@ -212,9 +215,10 @@ function loadIntoStudio(project, title) {
 /* ---------------- Init ---------------- */
 
 function init() {
-  const bm = $('tabBtnMake'), bs = $('tabBtnStudio');
+  const bm = $('tabBtnMake'), bs = $('tabBtnStudio'), bc = $('tabBtnScore');
   if (bm) bm.addEventListener('click', () => { showPanel('make'); history.replaceState(null, '', '#make'); });
   if (bs) bs.addEventListener('click', () => { showPanel('studio'); history.replaceState(null, '', '#studio'); });
+  if (bc) bc.addEventListener('click', () => { showPanel('score'); history.replaceState(null, '', '#score'); });
   window.addEventListener('hashchange', () => routeFromHash(true));
 
   chipGroup('mkMoods', () => selMood, (v) => { selMood = v; });

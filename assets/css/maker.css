@@ -71,3 +71,17 @@
   .mk-result{margin-top:56px}
   .tab-btn{flex:1;padding:10px 12px}
 }
+
+/* ---------- Score a Video ---------- */
+.sc-lenrow{display:flex;gap:14px;align-items:flex-end;flex-wrap:wrap;margin-bottom:10px}
+.sc-lenfield{display:flex;flex-direction:column;gap:5px;font-weight:600;font-size:14px;color:var(--ink)}
+.sc-lenfield input{width:96px;padding:10px 12px;border:1px solid var(--line);border-radius:var(--r-s);font-size:17px;font-weight:700;min-height:44px;background:var(--card);color:var(--ink)}
+.sc-arcseg{display:flex;width:100%}
+.sc-arcseg button{flex:1;white-space:normal;line-height:1.3}
+.sc-progress{height:10px;border-radius:99px;background:var(--tint-2);overflow:hidden;margin:14px 0 10px}
+.sc-progress-fill{height:100%;width:0%;background:var(--pink);border-radius:99px;transition:width .25s linear}
+#scProgressWrap .btn{margin-bottom:4px}
+.sc-title{font-size:clamp(1.5rem,3vw,2rem);font-weight:800;letter-spacing:-.02em;margin:0 0 10px}
+.sc-arcwrap{margin:10px 0 4px}
+.sc-arcmap{display:flex;align-items:flex-end;gap:2px;height:44px;margin-top:6px}
+.sc-arcbar{flex:1;min-width:3px;background:var(--pink);border-radius:2px 2px 0 0;opacity:.75}
