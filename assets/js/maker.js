@@ -128,7 +128,7 @@ async function generate(seedOverride) {
     const bytes = C.encodeWav([buf.getChannelData(0), buf.getChannelData(1)], buf.sampleRate);
     if (cur && cur.wavUrl) URL.revokeObjectURL(cur.wavUrl);
     const wavUrl = URL.createObjectURL(new Blob([bytes], { type: 'audio/wav' }));
-    cur = { project, meta, seed, wavUrl, wavBytes: bytes };
+    cur = { project, meta, seed, wavUrl, wavBytes: bytes, channels: [buf.getChannelData(0).slice(), buf.getChannelData(1).slice()], sampleRate: buf.sampleRate, mp3Bytes: null };
     window.__maker = { project, meta, wavBytes: bytes };
     renderResult(lyrics);
     setResultStatus('Your song is ready — press play. Like the idea but not this version? “Another variation” keeps your words and changes the music.');
@@ -172,6 +172,50 @@ function renderResult(lyricsText) {
     lv.innerHTML = '';
   }
   res.scrollIntoView({ behavior: 'smooth', block: 'nearest' });
+}
+
+
+/* MP3 of the SAME rendered song the player plays (192 kbps, vendored
+   lamejs loaded on demand — the encoder Score Mode already uses). */
+let lamePromise = null;
+function loadLame() {
+  if (window.lamejs && window.lamejs.Mp3Encoder) return Promise.resolve(window.lamejs);
+  if (!lamePromise) {
+    lamePromise = new Promise((resolve, reject) => {
+      const sc = document.createElement('script');
+      sc.src = 'assets/js/vendor/lame.min.js';
+      sc.onload = () => (window.lamejs && window.lamejs.Mp3Encoder)
+        ? resolve(window.lamejs) : reject(new Error('the MP3 encoder did not load'));
+      sc.onerror = () => reject(new Error('the MP3 encoder failed to load'));
+      document.head.appendChild(sc);
+    });
+  }
+  return lamePromise;
+}
+async function encodeMp3(channels, sampleRate) {
+  const lame = await loadLame();
+  const enc = new lame.Mp3Encoder(2, sampleRate, 192);
+  const n = channels[0].length, parts = [];
+  const to16 = (ch, off, len) => {
+    const out = new Int16Array(len);
+    for (let i = 0; i < len; i++) {
+      const v = Math.max(-1, Math.min(1, ch[off + i]));
+      out[i] = v < 0 ? Math.round(v * 0x8000) : Math.round(v * 0x7FFF);
+    }
+    return out;
+  };
+  for (let off = 0; off < n; off += 65536) {
+    const len = Math.min(65536, n - off);
+    const d = enc.encodeBuffer(to16(channels[0], off, len), to16(channels[1], off, len));
+    if (d.length) parts.push(new Uint8Array(d));
+    await new Promise(r => setTimeout(r, 0));
+  }
+  const tail = enc.flush();
+  if (tail.length) parts.push(new Uint8Array(tail));
+  const total = parts.reduce((a, p) => a + p.length, 0);
+  const bytes = new Uint8Array(total);
+  let o = 0; for (const p of parts) { bytes.set(p, o); o += p.length; }
+  return bytes;
 }
 
 /* ---------------- Downloads / share / studio hand-off ---------------- */
@@ -250,6 +294,19 @@ function init() {
     if (!cur) return;
     downloadBytes(cur.wavBytes, 'audio/wav', C.exportFileName(songTitle(), 'wav'));
     setResultStatus('WAV downloaded — that file is exactly the song in the player above.');
+  });
+  $('mkDlMp3').addEventListener('click', async () => {
+    if (!cur) return;
+    const btn = $('mkDlMp3');
+    btn.disabled = true;
+    try {
+      if (!cur.mp3Bytes) cur.mp3Bytes = await encodeMp3(cur.channels, cur.sampleRate);
+      window.__makerMp3 = cur.mp3Bytes;
+      downloadBytes(cur.mp3Bytes, 'audio/mpeg', C.exportFileName(songTitle(), 'mp3'));
+      setResultStatus('MP3 downloaded (192 kbps) — the same song as the player above, in the smaller file video editors and phones prefer. WAV stays the lossless copy.');
+    } catch (err) {
+      setResultStatus('The MP3 could not be made on this device (' + (err && err.message ? err.message : err) + ') — the WAV download still works.');
+    } finally { btn.disabled = false; }
   });
   $('mkDlMidi').addEventListener('click', () => {
     if (!cur) return;
