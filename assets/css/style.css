@@ -252,3 +252,7 @@ body.shared-view #btnNew{display:none}
 .prompt-card{background:#fff;border:1px solid var(--line);border-radius:var(--r-m);box-shadow:var(--sh-1);padding:var(--s2) var(--s3);margin-bottom:12px}
 .prompt-card .prompt-text{font-weight:700;font-size:17px;margin:0 0 6px}
 .prompt-card p{margin:0}
+
+/* Accessibility: skip link, visually hidden until keyboard focus */
+.skip-link{position:absolute;left:-9999px;top:0;z-index:1000;background:#111;color:#fff;padding:12px 18px;border-radius:0 0 10px 0;font-weight:700}
+.skip-link:focus-visible{left:0;outline:3px solid currentColor;outline-offset:-3px}
