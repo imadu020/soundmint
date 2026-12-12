@@ -42,6 +42,11 @@ gtag('config', 'G-TPGWKC2JJ9');
 </head>
 <body>
 <a class="skip-link" href="#main">Skip to main content</a>
+<div id="ph-launch-banner" role="region" aria-label="Product Hunt launch" style="position:relative;background:linear-gradient(90deg,#96094a,#C51162);color:#fff;text-align:center;padding:9px 42px 9px 14px;font:600 14px/1.4 Inter,system-ui,-apple-system,'Segoe UI',sans-serif">
+  <a href="https://www.producthunt.com/posts/soundmint" target="_blank" rel="noopener" style="color:#fff;text-decoration:none">🚀 Launching today on Product Hunt — we&rsquo;d love your feedback <span aria-hidden="true" style="text-decoration:underline;text-underline-offset:2px">→</span></a>
+  <button type="button" aria-label="Dismiss Product Hunt banner" onclick="this.parentElement.remove();try{sessionStorage.setItem('ph-banner-dismissed','1')}catch(e){}" style="position:absolute;right:8px;top:50%;transform:translateY(-50%);background:none;border:0;color:#fff;font-size:18px;line-height:1;padding:6px;cursor:pointer">&times;</button>
+</div>
+<script>try{if(sessionStorage.getItem('ph-banner-dismissed'))document.getElementById('ph-launch-banner').remove()}catch(e){}</script>
 <header class="topbar">
   <a class="brand" href="./">
     <img class="brand-mark" src="assets/img/logo.svg" width="30" height="30" alt="" aria-hidden="true">
