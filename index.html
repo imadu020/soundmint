@@ -36,17 +36,13 @@ gtag('config', 'G-TPGWKC2JJ9');
 <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&display=swap" rel="stylesheet">
 <link rel="stylesheet" href="assets/css/style.css">
 <link rel="stylesheet" href="assets/css/maker.css">
+<link rel="stylesheet" href="assets/css/showcase.css">
 <script type="application/ld+json">
 {"@context": "https://schema.org", "@graph": [{"@type": "WebSite", "name": "SoundMint", "url": "https://soundmint-b7t.pages.dev/"}, {"@type": "WebApplication", "name": "SoundMint", "url": "https://soundmint-b7t.pages.dev/", "applicationCategory": "MusicApplication", "operatingSystem": "Any (web browser)", "browserRequirements": "Requires JavaScript and Web Audio", "offers": {"@type": "Offer", "price": "0", "priceCurrency": "USD"}, "featureList": "Background score maker for videos (one continuous piece, exact length from 1 to 30 minutes, MP3 export), Prompt-to-song instrumental composer, real sampled instruments (piano, guitar, bass, strings, acoustic drum kit), humanised performance with velocity, micro-timing, ghost notes and fills, lyrics-to-music composer (melody fitted to your syllables), step sequencer, piano roll, licensed backing loops, microphone recording, text-to-audio voice lines, voice effects studio, studio mix with reverb and compression, mastered MP3 and WAV export at streaming loudness, MIDI export, share-a-song links", "description": "Free AI song maker that runs entirely in your browser: type a prompt or paste lyrics and SoundMint composes an original instrumental song on your device and plays it on real recorded instruments — piano, guitar, bass, strings and drums — with human timing, a studio mix and a mastered export. No sign-up, no credits, nothing uploaded. Download MP3, WAV and MIDI, or open the song in the built-in music studio and edit every note."}, {"@type": "FAQPage", "mainEntity": [{"@type": "Question", "name": "Can AI make a song from my lyrics?", "acceptedAnswer": {"@type": "Answer", "text": "SoundMint can compose the music for your lyrics: paste them in, and it builds an original melody, chords and beat fitted to your lines — one melody note for every syllable. What it cannot do is sing them: it is an instrumental composer, not a singer. If you want the words sung, record your own voice over the song in the Studio — that is free too."}}, {"@type": "Question", "name": "Is there a free AI song maker with no sign-up?", "acceptedAnswer": {"@type": "Answer", "text": "Yes — this page. SoundMint needs no account, no email and no credits, because the composer runs on your own device instead of a server. There is no daily limit to ration: make as many songs as you like, and every download (MP3, WAV and MIDI) is free."}}, {"@type": "Question", "name": "What can I download?", "acceptedAnswer": {"@type": "Answer", "text": "Every song downloads as an MP3 (192 kbps, the same song as the player), as a WAV audio file (the exact, lossless song in the player) and as a MIDI file (every note of the melody, chords, bass and drums, ready to open in FL Studio, Ableton, GarageBand or any other music app). All three are free, with no watermark and no download cap."}}, {"@type": "Question", "name": "Is my music or my lyrics uploaded anywhere?", "acceptedAnswer": {"@type": "Answer", "text": "No. The words you type and the music made from them never leave your device — composing, playing and exporting all happen in your browser, and your projects are saved only in this browser on this device."}}, {"@type": "Question", "name": "How long can the song be?", "acceptedAnswer": {"@type": "Answer", "text": "You pick: Short, Normal or Long — from about 15 seconds to about a minute, depending on the tempo. Songs made from lyrics follow your words, so more lines make a longer song."}}, {"@type": "Question", "name": "Can I make background music for a whole video?", "acceptedAnswer": {"@type": "Answer", "text": "Yes — the Score a Video tab composes one continuous background score at the exact length of your video, from 1 minute up to 30 minutes, in one key and tempo with a returning theme, and downloads it as a single MP3 file."}}, {"@type": "Question", "name": "Does it use real instruments?", "acceptedAnswer": {"@type": "Answer", "text": "Yes. The piano, guitar, bass, strings and drum kit are real recorded samples from the openly licensed FluidR3 soundfont, played with human timing — varied note strength, tiny timing offsets, ghost notes and drum fills — then mixed with reverb and compression and mastered to streaming loudness. It is still an instrumental composer: it cannot sing."}}]}]}
 </script>
 </head>
 <body>
 <a class="skip-link" href="#main">Skip to main content</a>
-<div id="ph-launch-banner" role="region" aria-label="Product Hunt launch" style="position:relative;background:linear-gradient(90deg,#96094a,#C51162);color:#fff;text-align:center;padding:9px 42px 9px 14px;font:600 14px/1.4 Inter,system-ui,-apple-system,'Segoe UI',sans-serif">
-  <a href="https://www.producthunt.com/posts/soundmint" target="_blank" rel="noopener" style="color:#fff;text-decoration:none">🚀 Launching today on Product Hunt — we&rsquo;d love your feedback <span aria-hidden="true" style="text-decoration:underline;text-underline-offset:2px">→</span></a>
-  <button type="button" aria-label="Dismiss Product Hunt banner" onclick="this.parentElement.remove();try{sessionStorage.setItem('ph-banner-dismissed','1')}catch(e){}" style="position:absolute;right:8px;top:50%;transform:translateY(-50%);background:none;border:0;color:#fff;font-size:18px;line-height:1;padding:6px;cursor:pointer">&times;</button>
-</div>
-<script>try{if(sessionStorage.getItem('ph-banner-dismissed'))document.getElementById('ph-launch-banner').remove()}catch(e){}</script>
 <header class="topbar">
   <a class="brand" href="./">
     <img class="brand-mark" src="assets/img/logo.svg" width="30" height="30" alt="" aria-hidden="true">
@@ -61,6 +57,34 @@ gtag('config', 'G-TPGWKC2JJ9');
   </nav>
 </header>
 
+<section class="showcase" aria-label="SoundMint — score your video">
+<canvas id="scWaveCanvas" aria-hidden="true"></canvas>
+<div class="showcase-inner">
+<p class="show-eyebrow">Free · No sign-up · No credits · Nothing uploaded</p>
+<h1 class="show-h1">Describe your video.<br><span class="show-kinetic">Get a score <em>exactly</em> as long as it is.</span></h1>
+<p class="show-sub">One continuous piece of music for your whole video — 1 to 30 minutes, one key, one returning theme, never a loop repeated. Composed on your device in seconds, played on real recorded instruments.</p>
+<div class="show-glass">
+<label class="show-label" for="showText">Try it now — what is your video about?</label>
+<textarea id="showText" rows="2" placeholder="e.g. a horror video exploring an abandoned hospital, scary ending"></textarea>
+<div class="show-row">
+<div class="show-samples" role="group" aria-label="Sample videos">
+<button type="button" data-text="a horror video exploring an abandoned hospital, scary ending" data-min="3">🎬 Horror · 3 min</button>
+<button type="button" data-text="a calm travel vlog through mountain villages at sunrise" data-min="5">🎬 Travel vlog · 5 min</button>
+<button type="button" data-text="an epic gaming montage of a final boss battle" data-min="1">🎬 Gaming · 1 min</button>
+<button type="button" data-text="a nature documentary about ocean wildlife" data-min="10">🎬 Documentary · 10 min</button>
+</div>
+<label class="show-len">Length <select id="showMin" aria-label="Video length in minutes"><option>1</option><option selected>3</option><option>5</option><option>10</option><option>20</option><option>30</option></select> min</label>
+</div>
+<button id="showGo" class="show-go" type="button">▶ Make my exact-length score — free</button>
+<p class="show-note">No account. No watermark. Download one MP3 at exactly your video's length. Instrumental — it cannot sing, and we say so plainly.</p>
+</div>
+<div class="show-vs" aria-label="How SoundMint differs">
+<div><b>vs Suno / Udio</b><span>They make songs with singing. SoundMint makes the score under your video — exact length, no credits, no queue.</span></div>
+<div><b>vs Epidemic / Artlist</b><span>They rent you library tracks by subscription. SoundMint composes a fresh piece for your video, free, yours to keep.</span></div>
+<div><b>vs loops</b><span>A 20-minute video gets 20 minutes of score with a returning theme — not a 1-minute loop repeated 20 times.</span></div>
+</div>
+</div>
+</section>
 <div class="tabs" id="main" tabindex="-1" role="tablist" aria-label="SoundMint — three ways to make music">
   <button id="tabBtnMake" class="tab-btn on" type="button" role="tab" aria-selected="true" aria-controls="panelMake">Make a Song<span class="tab-sub">describe it — we compose it</span></button>
   <button id="tabBtnScore" class="tab-btn" type="button" role="tab" aria-selected="false" aria-controls="panelScore">Score a Video<span class="tab-sub">background music, up to 30 minutes</span></button>
@@ -664,5 +688,6 @@ The line everyone remembers"></textarea>
 <script src="assets/js/hero.js" defer></script>
 <script src="assets/js/motion.js" defer></script>
 <script src="/assets/js/ads.js" defer></script>
+<script src="assets/js/showcase.js" defer></script>
 </body>
 </html>
