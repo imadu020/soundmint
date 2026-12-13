@@ -30,6 +30,11 @@ recording, effects, export) runs on the user's device with the Web Audio API.
   (`soundmint.library.v1`): save the current project under a name, load it
   back, or delete it. Labelled in the UI as saved on this device only.
 
+## Guides
+- [Can you monetize AI music on YouTube?](https://soundmint-b7t.pages.dev/guides/monetize-ai-music-on-youtube/) — licence gate + YouTube disclosure/original-content rules, plainly.
+- [Can I use AI music commercially?](https://soundmint-b7t.pages.dev/guides/can-i-use-ai-music-commercially/)
+- [Free AI song makers compared](https://soundmint-b7t.pages.dev/guides/ai-song-maker-free-downloads/)
+
 ## Develop / test
 ```
 npm test            # Node unit tests: timing, scales, chords, song model, DSP, WAV
