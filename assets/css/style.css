@@ -256,3 +256,22 @@ body.shared-view #btnNew{display:none}
 /* Accessibility: skip link, visually hidden until keyboard focus */
 .skip-link{position:absolute;left:-9999px;top:0;z-index:1000;background:#111;color:#fff;padding:12px 18px;border-radius:0 0 10px 0;font-weight:700}
 .skip-link:focus-visible{left:0;outline:3px solid currentColor;outline-offset:-3px}
+
+
+/* DESIGN REBUILD 16DEC batch7b — SoundMint: studio mixer, not glass SaaS.
+   Solid fields, square pads, pink as a hard signal colour. */
+.hero{background:var(--brand-deep)}
+.hero .accent{color:#FFC2DA}
+.badges span{border-radius:6px;background:rgba(255,255,255,.1)}
+.hero-panel{border-radius:10px;border-top:6px solid var(--brand)}
+.card{border-radius:10px;border-top:4px solid var(--tint-2);box-shadow:0 10px 26px -18px rgba(77,6,38,.4)}
+.topbar{border-bottom:3px solid var(--brand)}
+.page-hero{background:var(--brand-deep);color:#fff}
+
+.eyebrow,.kicker{text-transform:none;letter-spacing:.02em;font-size:13.5px}
+.eyebrow::before{content:"";display:inline-block;width:9px;height:9px;background:var(--brand);margin-right:9px;vertical-align:-1px}
+.on-deep .eyebrow::before,.hero-home .eyebrow::before,.hero-band .eyebrow::before,.closing-band .eyebrow::before{background:#fff}
+:focus-visible{outline:3px solid var(--brand);outline-offset:2px}
+::selection{background:var(--brand);color:#fff}
+.ad-slot.native-slot{min-height:0}
+@media (prefers-reduced-motion:reduce){*{transition:none!important;animation:none!important}}
