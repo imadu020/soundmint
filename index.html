@@ -56,6 +56,37 @@ gtag('config', 'G-TPGWKC2JJ9');
     <button id="btnNew" class="btn ghost" type="button">New project</button>
   </nav>
 </header>
+<!-- fleet-search 17Dec -->
+<div data-fleet-search style="max-width:760px;margin:14px auto;padding:0 14px;font-family:inherit">
+<label style="display:block;font-weight:700;font-size:1.05rem;margin:0 0 6px">🔎 Find it fast</label>
+<input type="search" data-fs-input placeholder="e.g. gana banana, song from lyrics, text to audio…" autocomplete="off" aria-label="Search this website"
+ style="width:100%;min-height:56px;font-size:1.1rem;padding:12px 16px;border:3px solid #111;border-radius:14px;background:#fff;color:#111;box-sizing:border-box">
+<div data-fs-results role="listbox" style="margin-top:8px"></div>
+</div>
+<script>
+(function(){var ITEMS=[["Home \u2014 start here", "/"], ["Background Music Generator", "/background-music-generator/"], ["Studio", "/studio/"], ["Lyrics To Song", "/guides/lyrics-to-song/"], ["Poem To Song", "/guides/poem-to-song/"], ["Text To Song", "/guides/text-to-song/"], ["Realistic Sound", "/guides/realistic-sound/"], ["Background Music For Youtube", "/guides/background-music-for-youtube/"], ["Ai Song Maker Free Downloads", "/guides/ai-song-maker-free-downloads/"], ["How It Works", "/how-it-works/"], ["Text To Audio", "/text-to-audio/"], ["Voice Studio", "/voice-studio/"], ["Privacy", "/privacy/"], ["Can I Use Ai Music Commercially", "/guides/can-i-use-ai-music-commercially/"], ["Monetize Ai Music On Youtube", "/guides/monetize-ai-music-on-youtube/"]],SYN={"bijli": "electricity bill units wapda", "bill": "electricity units", "sona": "gold rate price", "chandi": "silver rate", "roza": "ramadan fasting iftar sehri", "ramzan": "ramadan", "tankhwa": "salary pay tax", "tankhah": "salary", "umar": "age calculator date birth", "tasveer": "photo image picture", "photo": "image picture", "video": "trim cut compress", "awaz": "audio sound voice", "gana": "song music audio", "kitab": "book pdf epub", "parhai": "study exam test quiz", "result": "board marks gazette", "naukri": "job work abroad visa", "visa": "eta esta travel passport", "safar": "travel visa eta", "paisa": "money calculator earnings", "qarz": "loan markup", "zakat": "zakat gold nisab", "mehndi": "henna design", "naam": "name meaning baby", "khana": "food cooking recipe time", "murgi": "chicken cooking", "anda": "egg cooking", "lafz": "word dictionary meaning", "jumla": "sentence text", "likhai": "text writing essay", "rang": "color colour contrast", "barcode": "qr code label", "type": "typing speed wpm keyboard", "gpa": "cgpa grade marks percentage", "marks": "grade percentage aggregate merit", "phone": "mobile pta tax imei", "mobile": "phone pta tax", "ghar": "home rent cost", "bacha": "baby name kids", "shadi": "wedding marriage party", "party": "game questions fun", "sawal": "question quiz test", "jawab": "answer solution", "mushkil": "problem help fix", "chota": "compress smaller resize reduce", "bara": "enlarge resize", "jorna": "merge combine join", "torna": "split separate", "badalna": "convert change", "tarjuma": "translate translation urdu english", "urdu": "translate translation", "english": "translate dictionary grammar", "subtitles": "srt vtt captions", "captions": "subtitles srt", "shorts": "youtube video clip reels", "youtube": "video earnings rpm subscribers", "dog": "dogs eat safe toxic food", "kutta": "dog eat", "planet": "exoplanet space star", "earthquake": "quake seismic", "sticker": "whatsapp figurinha", "figurinha": "sticker whatsapp", "crochet": "stitch pattern yarn hook", "knit": "crochet yarn pattern", "verb": "conjugation spanish french", "japanese": "kana hiragana katakana", "hiragana": "kana japanese", "wheel": "spin picker random name", "wishes": "good morning images greeting dua", "dua": "wishes greeting ramadan eid", "eid": "greeting wishes ramadan", "certificate": "vaccine polio travel document", "attestation": "apostille document chain embassy", "funds": "proof bank statement visa money", "scholarship": "deadline study abroad funding", "deadline": "scholarship date closing", "fine": "fines overstay visa uae penalty", "overstay": "fine visa uae", "gratuity": "settlement end service gulf", "passport": "photo size visa eta", "photo size": "passport id picture dimensions"};
+var box=document.querySelector('[data-fleet-search]');if(!box)return;
+var inp=box.querySelector('[data-fs-input]'),res=box.querySelector('[data-fs-results]'),sel=-1,cur=[];
+function norm(s){return s.toLowerCase().replace(/[^a-z0-9 ]/g,' ').replace(/\s+/g,' ').trim()}
+function expand(q){var t=norm(q).split(' '),o=t.slice();t.forEach(function(w){if(SYN[w])o=o.concat(SYN[w].split(' '))});return o}
+function lev(a,b){if(Math.abs(a.length-b.length)>2)return 9;var d=[];for(var i=0;i<=b.length;i++)d[i]=[i];for(var j=0;j<=a.length;j++)d[0][j]=j;for(i=1;i<=b.length;i++)for(j=1;j<=a.length;j++)d[i][j]=Math.min(d[i-1][j]+1,d[i][j-1]+1,d[i-1][j-1]+(a[j-1]===b[i-1]?0:1));return d[b.length][a.length]}
+function score(it,toks){var hay=norm(it[0]+' '+it[1].replace(/[-_/]/g,' ')),words=hay.split(' '),s=0;
+ toks.forEach(function(t){if(!t)return;if(hay.indexOf(t)>-1)s+=10;else if(words.some(function(w){return lev(w,t)<=1}))s+=6;else if(words.some(function(w){return w.indexOf(t.slice(0,4))===0&&t.length>3}))s+=4});return s}
+function render(){var q=inp.value.trim();sel=-1;
+ if(q.length<2){res.innerHTML='';cur=[];return}
+ var toks=expand(q);
+ cur=ITEMS.map(function(it){return[it,score(it,toks)]}).filter(function(x){return x[1]>0}).sort(function(a,b){return b[1]-a[1]}).slice(0,8).map(function(x){return x[0]});
+ if(!cur.length){res.innerHTML='<p style="padding:12px;font-size:1rem">No match yet — try simpler words, like the thing you want to do.</p>';return}
+ res.innerHTML=cur.map(function(it,i){return '<a role="option" data-i="'+i+'" href="'+it[1]+'" style="display:block;padding:14px 16px;margin:6px 0;background:#fff;color:#111;border:2px solid #111;border-radius:12px;font-size:1.05rem;font-weight:600;text-decoration:none">'+it[0]+'</a>'}).join('')}
+inp.addEventListener('input',render);
+inp.addEventListener('keydown',function(e){var links=res.querySelectorAll('a');
+ if(e.key==='ArrowDown'||e.key==='ArrowUp'){e.preventDefault();sel=Math.max(0,Math.min(links.length-1,sel+(e.key==='ArrowDown'?1:-1)));links.forEach(function(a,i){a.style.outline=i===sel?'4px solid #f59e0b':'none'})}
+ else if(e.key==='Enter'&&cur.length){location.href=cur[Math.max(0,sel)][1]}
+ else if(e.key==='Escape'){inp.value='';render()}});
+})();
+</script>
+<!-- /fleet-search -->
+
 
 <section class="showcase" aria-label="SoundMint — score your video">
 <canvas id="scWaveCanvas" aria-hidden="true"></canvas>
