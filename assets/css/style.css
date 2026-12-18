@@ -275,3 +275,11 @@ body.shared-view #btnNew{display:none}
 ::selection{background:var(--brand);color:#fff}
 .ad-slot.native-slot{min-height:0}
 @media (prefers-reduced-motion:reduce){*{transition:none!important;animation:none!important}}
+
+/* Rounded human type (18 Dec 2026): Nunito ExtraBold headings and logo,
+   plain Source Sans 3 body, sentence-case eyebrows, no coloured headline word. */
+body{font-family:"Source Sans 3","Noto Nastaliq Urdu",system-ui,-apple-system,"Segoe UI",Roboto,Arial,sans-serif}
+h1,h2,h3,h4,.logo,.brand,.foot-brand{font-family:"Nunito","Source Sans 3",system-ui,sans-serif;font-weight:800;letter-spacing:-.01em;line-height:1.12}
+.eyebrow,.kicker,.hero-kicker,.show-eyebrow{font-family:"Nunito","Source Sans 3",sans-serif;font-weight:700;letter-spacing:0;text-transform:none;font-style:normal}
+h1>span,h2>span,h1 em,h1 .hl,h2 .hl,h1 .mint-word,.logo-accent{color:inherit;background:none;-webkit-text-fill-color:currentColor;font-style:normal}
+.btn,button{letter-spacing:0}
