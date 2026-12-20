@@ -7,13 +7,13 @@
    - Fetch: same-origin GET only. Cross-origin requests (Adsterra,
      Google Fonts / Analytics, anything else) are NEVER intercepted —
      this handler simply does not call respondWith for them, so the ad
-     loader and Smartlink pattern behave exactly as without a SW.
+     loader behaves exactly as without a SW.
    - Navigations: network-first (a returning online visitor gets fresh
      HTML), falling back to the cached page, then the cached home page.
    - Other same-origin GETs: stale-while-revalidate — serve the cache
      instantly and refresh it in the background so updates still land. */
 
-var CACHE = 'soundmint-v8-search17';
+var CACHE = 'soundmint-v9-ads20dec';
 
 var PRECACHE = [
   '/',
@@ -59,6 +59,9 @@ var PRECACHE = [
   '/assets/js/tts.js',
   '/assets/js/voice.js',
   '/assets/js/ads.js',
+  '/podcast-loudness-normaliser/',
+  '/podcast-loudness-normaliser/index.html',
+  '/assets/js/podcast-loudness.js',
   '/assets/js/hero.js',
   '/assets/js/motion.js',
   '/assets/img/favicon.svg',

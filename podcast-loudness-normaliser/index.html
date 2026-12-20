@@ -1,0 +1,71 @@
+<!DOCTYPE html>
+<html lang="en"><head>
+<meta charset="UTF-8"><meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Podcast Loudness Normaliser — LUFS to -16, Free, No Upload</title><meta name="description" content="Normalise podcast or YouTube audio to -16 LUFS (or -14 / -23) in your browser, trim head/tail silence, keep peaks under -1 dB, download WAV. Nothing uploaded.">
+<meta name="robots" content="index, follow"><link rel="canonical" href="https://soundmint-b7t.pages.dev/podcast-loudness-normaliser/">
+<meta property="og:type" content="website"><meta property="og:title" content="Podcast Loudness Normaliser — LUFS to -16, Free, No Upload">
+<meta property="og:description" content="Normalise podcast or YouTube audio to -16 LUFS (or -14 / -23) in your browser, trim head/tail silence, keep peaks under -1 dB, download WAV. Nothing uploaded."><meta property="og:url" content="https://soundmint-b7t.pages.dev/podcast-loudness-normaliser/">
+<meta property="og:site_name" content="SoundMint"><meta name="twitter:card" content="summary_large_image">
+<link rel="icon" href="/favicon.ico" sizes="48x48">
+<script type="application/ld+json">{"@context": "https://schema.org", "@type": "WebApplication", "name": "Podcast Loudness Normaliser", "url": "https://soundmint-b7t.pages.dev/podcast-loudness-normaliser/", "applicationCategory": "UtilitiesApplication", "operatingSystem": "Any", "offers": {"@type": "Offer", "price": "0", "priceCurrency": "USD"}}</script>
+<script type="application/ld+json">{"@context": "https://schema.org", "@type": "FAQPage", "mainEntity": [{"@type": "Question", "name": "What LUFS should a podcast be?", "acceptedAnswer": {"@type": "Answer", "text": "-16 LUFS stereo is the common podcast target (Apple Podcasts); -19 LUFS for mono. YouTube normalises around -14 LUFS."}}, {"@type": "Question", "name": "Will normalising fix clipping?", "acceptedAnswer": {"@type": "Answer", "text": "No. If the recording already clips, gain cannot restore it. This tool caps gain at a -1 dB peak ceiling and tells you if the target was unreachable."}}, {"@type": "Question", "name": "Is my audio uploaded?", "acceptedAnswer": {"@type": "Answer", "text": "No. Decoding, measurement and export all run in your browser."}}, {"@type": "Question", "name": "Why WAV and not MP3?", "acceptedAnswer": {"@type": "Answer", "text": "WAV avoids a second lossy encode. Your podcast host or editor can convert the final master to MP3 once."}}]}</script>
+<style>
+.nt-wrap{max-width:920px;margin:0 auto;padding:20px 16px 48px;font-family:Inter,system-ui,sans-serif;color:#111;line-height:1.55}
+.nt-hero{background:#C51162;color:#fff;border-radius:20px;padding:28px 24px;margin:14px 0 18px}
+.nt-hero h1{margin:0 0 8px;font-size:clamp(28px,5vw,42px);line-height:1.12}
+.nt-hero p{margin:0;font-size:18px;max-width:680px}
+.nt-card{background:#fff;border:2px solid #111;border-radius:18px;padding:22px;box-shadow:6px 6px 0 #111;margin:18px 0}
+.nt-card label{display:block;font-weight:700;margin:14px 0 6px}
+.nt-card input,.nt-card select,.nt-card textarea{width:100%;box-sizing:border-box;font-size:17px;padding:12px;border:2px solid #111;border-radius:10px;background:#fff;color:#111}
+.nt-row{display:grid;grid-template-columns:1fr 1fr;gap:14px}@media(max-width:640px){.nt-row{grid-template-columns:1fr}}
+.nt-btn{display:inline-block;background:#C51162;color:#fff;border:2px solid #111;border-radius:12px;padding:13px 20px;font-size:17px;font-weight:800;cursor:pointer;text-decoration:none;margin:14px 8px 0 0}
+.nt-btn[disabled]{opacity:.45;cursor:not-allowed}
+.nt-big{font-size:clamp(30px,6vw,44px);font-weight:900;margin:10px 0 2px}.nt-big span{font-size:17px;font-weight:600}
+.nt-table{width:100%;border-collapse:collapse;margin:14px 0;font-size:15px}
+.nt-table th,.nt-table td{border-bottom:1px solid #ddd;padding:9px 8px;text-align:left}
+.nt-note{background:#fff8e1;border-left:6px solid #C51162;padding:12px 16px;border-radius:8px}
+.nt-thumbs{display:grid;grid-template-columns:repeat(auto-fill,minmax(150px,1fr));gap:12px}
+.nt-thumbs figure{margin:0;border:2px solid #ddd;border-radius:12px;padding:8px;word-break:break-all;font-size:13px}
+.nt-thumbs figure.keep{border-color:#1a7f37;background:#eaf7ee}
+.nt-thumbs img{width:100%;height:110px;object-fit:cover;border-radius:8px}
+.ad-slot{margin:18px auto;text-align:center;min-height:0}
+.ad-label{display:none;font-size:11px;letter-spacing:.1em;text-transform:uppercase;color:#666;text-align:center;margin-bottom:6px}
+.ad-slot.filled .ad-label{display:block}
+:focus-visible{outline:3px solid #C51162;outline-offset:2px}
+.skip-link{position:absolute;left:-9999px;top:0;z-index:1000;background:#111;color:#fff;padding:12px 18px;border-radius:0 0 10px 0;font-weight:700}
+.skip-link:focus-visible{left:0}
+@media (prefers-reduced-motion:reduce){*{transition:none!important;animation:none!important}}
+.nt-nav{display:flex;justify-content:space-between;align-items:center;padding:14px 16px;max-width:920px;margin:auto;font-family:Inter,system-ui,sans-serif}
+.nt-nav a{color:#111;font-weight:800;text-decoration:none}
+</style>
+<link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin><link href="https://fonts.googleapis.com/css2?family=Nunito:wght@700;800;900&family=Source+Sans+3:wght@400;600;700&display=swap" rel="stylesheet"></head><body>
+<a class="skip-link" href="#main">Skip to main content</a>
+<header class="nt-nav"><a href="/">← SoundMint</a><span>Free · no sign-up · private</span></header>
+<main class="nt-wrap" id="main" tabindex="-1">
+<section class="nt-hero"><h1>Podcast Loudness Normaliser</h1><p>Drop in an episode. Get it back at podcast loudness (-16 LUFS) with silence trimmed — processed on your device.</p></section>
+<div class="nt-card">
+<label for="pod-file">Choose audio (WAV, MP3, M4A, OGG)</label>
+<input id="pod-file" type="file" accept="audio/*">
+<div class="nt-row"><div><label for="pod-target">Target loudness</label>
+<select id="pod-target"><option value="-16" selected>-16 LUFS — podcasts (Apple/Spotify spoken word)</option>
+<option value="-14">-14 LUFS — YouTube</option>
+<option value="-19">-19 LUFS — mono podcast</option>
+<option value="-23">-23 LUFS — broadcast (EBU R128)</option></select></div>
+<div><span style="display:block;font-weight:700;margin:14px 0 6px">Silence</span>
+<label style="font-weight:600"><input id="pod-trim-check" type="checkbox" checked style="width:auto"> Trim silence at start/end</label></div></div>
+<div id="pod-status" aria-live="polite"><p>Your audio stays on this device — decoding and loudness measurement happen in your browser.</p></div>
+<button class="nt-btn" id="pod-go" disabled>Normalise &amp; download WAV</button>
+<div id="pod-result" aria-live="polite"></div></div>
+
+<div class="ad-slot" data-slot="native"></div>
+<section><h2>Why loudness (LUFS) matters more than volume</h2>
+<p>Podcast apps and YouTube turn every episode up or down to a standard loudness. If your episode is quieter than -16 LUFS, listeners reach for the volume; if it is much louder, the platform turns it down and any clipping stays. This tool measures integrated loudness the broadcast way — K-weighted, gated (BS.1770-style) — then applies clean gain to reach your target while keeping peaks at or below -1 dBFS. If your peaks are too high to reach the target without clipping, it says so instead of distorting your audio: compress or limit first, then normalise.</p>
+<p class="nt-note">Honest limits: peak here is sample peak, not true-peak oversampling, and the output is WAV (convert to MP3 in your editor or host). Always listen to the first and last ten seconds after trimming. Making music for the episode? Try the <a href="/studio/">SoundMint studio</a> and <a href="/background-music-generator/">background music generator</a>.</p>
+<h2>Questions people ask</h2><h3>What LUFS should a podcast be?</h3><p>-16 LUFS stereo is the common podcast target (Apple Podcasts); -19 LUFS for mono. YouTube normalises around -14 LUFS.</p><h3>Will normalising fix clipping?</h3><p>No. If the recording already clips, gain cannot restore it. This tool caps gain at a -1 dB peak ceiling and tells you if the target was unreachable.</p><h3>Is my audio uploaded?</h3><p>No. Decoding, measurement and export all run in your browser.</p><h3>Why WAV and not MP3?</h3><p>WAV avoids a second lossy encode. Your podcast host or editor can convert the final master to MP3 once.</p>
+<p class="nt-note">Related free tools: <a href="/studio/">Music studio</a> · <a href="/background-music-generator/">Background music generator</a> · <a href="/voice-studio/">Voice studio</a></p>
+</section>
+</main>
+<footer class="nt-wrap"><p>SoundMint — free tools that run in your browser. This site may show ads. <a href="/privacy/">Privacy</a></p></footer>
+<script src="/assets/js/podcast-loudness.js"></script>
+<script src="/assets/js/ads.js?v=20261220native"></script>
+</body></html>
